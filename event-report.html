@@ -115,10 +115,9 @@ if(requestMode){
 $('printReview').addEventListener('click',()=>{
  if(!form.reportValidity())return;
  if(!signature){alert('신청자 서명을 등록해 주세요.');$('signCanvas').scrollIntoView({behavior:'smooth',block:'center'});return;}
- if(requestMode){
  const start=$('eventStart').value,end=$('eventEnd').value;
  if(start&&end&&start>end){alert('행사 종료일시는 시작일시보다 빠를 수 없습니다.');return;}
-}else if(!document.querySelector('.photo-upload:valid[value]')){
+ if(!requestMode){
  const hasPhoto=Array.from(document.querySelectorAll('.photo-upload')).some(el=>el.files&&el.files.length);
  if(!hasPhoto){alert('행사 사진을 1장 이상 첨부해 주세요.');return;}
 }
