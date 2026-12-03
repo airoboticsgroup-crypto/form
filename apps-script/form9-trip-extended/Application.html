@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>양식 9 출장신청서</title>
+<style>
+:root{--ink:#174e70;--line:#b5c8d8;--pale:#edf4f8;--input:#fff3cd}*{box-sizing:border-box}body{margin:0;background:#f3f7fa;color:var(--ink);font:14px/1.6 'Malgun Gothic','맑은 고딕',sans-serif}main{max-width:1050px;margin:24px auto;padding:0 18px}h1{font-size:21px;margin:0 0 5px}h2{font-size:17px;margin:0 0 12px}p{margin:7px 0}.panel,.paper{background:#fff;border:1px solid #cfdee8;border-radius:9px;padding:22px;margin:16px 0}.paper{border-radius:0;padding:30px}.title{font-size:30px;letter-spacing:3px;text-align:center;margin:0 0 20px}.small{font-size:12px;color:#607f96}label{display:block}input,select,textarea,button{font:inherit;color:inherit}input,select,textarea{width:100%;border:1px solid var(--line);padding:8px;background:var(--input);border-radius:3px}textarea{resize:vertical;min-height:75px}input[type=file]{background:white}input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid #2a8594;outline-offset:2px}button,.link{border:1px solid #9bb9ca;background:#fff;padding:9px 14px;border-radius:5px;cursor:pointer;display:inline-block;text-decoration:none}button.primary{background:#215771;color:white;border-color:#215771}button:disabled{opacity:.5;cursor:wait}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}table{border-collapse:collapse;width:100%;table-layout:fixed}td,th{border:1px solid var(--line);padding:7px;vertical-align:middle;text-align:left;font-weight:normal;overflow-wrap:anywhere}th{background:var(--pale)}td input,td textarea,td select{border:0;border-radius:0}td.edit{background:var(--input)}.peoplewrap{overflow-x:auto}.people{min-width:660px}.people th{text-align:center}.people td{padding:3px}.people button{padding:5px;font-size:12px}canvas{display:block;border:1px solid #9bb9ca;background:#fff;touch-action:none;width:300px;height:110px;max-width:100%}.signature{display:flex;justify-content:flex-end;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px}.signature input{width:160px}.signature label{font-size:13px}.notice{border-left:3px solid #2a8594;padding:9px 12px;background:#eef8f6}.warning{background:#fff4de;padding:10px;border-radius:4px;color:#8c4d11}#status{white-space:pre-wrap}#status:empty{display:none}[hidden]{display:none!important}.filelist{margin:8px 0;padding:0;list-style:none}.filelist li{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e5edf2;padding:5px 0}.filelist button{padding:3px 8px;font-size:12px}footer{font-size:12px;margin:20px 0}footer a{color:inherit}.receipt{font-size:20px;font-weight:bold}@media(max-width:650px){main{padding:0 10px}.panel,.paper{padding:15px}.grid{grid-template-columns:1fr}.title{font-size:25px}td,th{padding:4px}.signature{justify-content:flex-start}}@media print{body{background:white}main{margin:0;max-width:none}.panel,header,footer,.no-print{display:none}.paper{border:0;padding:0}.people{min-width:0}}
+</style></head><body><main>
+<header><h1>양식 9 출장신청</h1><p>신청서 작성·증빙 첨부 → 출장신청자 서명 → 사업단 제출</p><p class="small">제출자료는 관리자 구글시트에 자동 접수됩니다. nKURIS 등록은 사업단 담당자가 직접 처리합니다.</p></header>
+<p id="connection" class="warning"></p>
+<section class="panel" id="routePanel"><h2>1. 양식 9 작성</h2><input type="hidden" id="route" value="양식9"><p>학생·교원·직원이 사용하는 출장신청서입니다. 출장신청자 본인이 작성하고 서명한 뒤 사업단에 제출합니다.</p><p class="small">사업단 소속 직원·산중교원은 대학 전자결재시스템에서 출장신청을 진행합니다.</p></section>
+<form id="application">
+<section class="paper" id="paper"><h2 class="title">출장 신청서</h2>
+<table aria-label="출장신청서"><colgroup><col style="width:18%"><col style="width:32%"><col style="width:18%"><col style="width:32%"></colgroup><tbody>
+<tr><th>사업명</th><td>로봇특성화대학사업단</td><th>과제책임자</th><td>사업단장<br>최용훈 (인)</td></tr>
+<tr><th><label for="category">구분</label></th><td colspan="3" class="edit"><select id="category" required><option value="">선택하세요</option><option>교과목 개발</option><option>기업협업 교과목</option><option>비교과 프로그램</option><option>기타</option></select><input id="categoryOther" maxlength="100" aria-label="기타 업무구분" placeholder="기타 내용" hidden></td></tr>
+<tr><th><label for="course">교과목명 또는<br>비교과프로그램명</label></th><td colspan="3" class="edit"><input id="course" required maxlength="200"></td></tr>
+<tr><th>출장기간</th><td colspan="3" class="edit"><div class="grid"><label>시작일시<input type="datetime-local" id="start" required></label><label>종료일시<input type="datetime-local" id="end" required></label></div></td></tr>
+<tr><th><label for="address">출장지 주소</label></th><td colspan="3" class="edit"><input id="address" required maxlength="300" placeholder="시·군 및 상세 주소"></td></tr>
+<tr><th><label for="organizer">주관기관</label></th><td class="edit"><input id="organizer" maxlength="150"></td><th><label for="visit">방문처</label></th><td class="edit"><input id="visit" maxlength="150"></td></tr>
+<tr><th><label for="purpose">출장목적</label></th><td colspan="3" class="edit"><select id="purpose" required><option value="">선택하세요</option><option>학회논문발표</option><option>학회단순참석</option><option>교과 관련</option><option>비교과 관련</option><option>기타</option></select><input id="purposeOther" maxlength="170" aria-label="기타 출장목적" placeholder="기타 내용" hidden></td></tr>
+<tr><th><label for="content">출장 내용</label></th><td colspan="3" class="edit"><textarea id="content" required maxlength="3000" rows="4"></textarea></td></tr>
+</tbody></table>
+<p><strong>출장비 및 nKURIS 입력 추가 항목</strong></p>
+<table aria-label="출장 추가정보"><colgroup><col style="width:18%"><col style="width:32%"><col style="width:18%"><col style="width:32%"></colgroup><tbody>
+<tr><th>여비구분</th><td class="edit"><input id="travelExpenseType" maxlength="80" required></td><th>출장지등급</th><td class="edit"><input id="destinationGrade" maxlength="80" required></td></tr>
+<tr><th>운임구분</th><td class="edit"><input id="fareType" maxlength="80" required></td><th>출장일수</th><td class="edit"><input id="tripDays" type="number" min="1" max="365" step="1" required></td></tr>
+<tr><th>출발지</th><td class="edit"><input id="departure" maxlength="120" required></td><th>도착지</th><td class="edit"><input id="arrival" maxlength="120" required></td></tr>
+<tr><th>학술행사명</th><td colspan="3" class="edit"><input id="conferenceName" maxlength="180" placeholder="학회 발표·참석 시 필수"></td></tr>
+<tr><th>회의비 집행 횟수</th><td class="edit"><input id="meetingCount" type="number" min="0" max="99" step="1" value="0" required></td><th>학회 제공 식사 횟수</th><td class="edit"><input id="providedMealsCount" type="number" min="0" max="99" step="1" value="0" required></td></tr>
+</tbody></table>
+<p class="small">사업단 출장 신청 PDF와 별도 출장추가정보 시트에 함께 반영합니다.</p>
+<p><strong>출장자 내역</strong></p><div class="peoplewrap"><table class="people" aria-label="출장자 내역"><thead><tr><th style="width:20%">구분</th><th>성명</th><th style="width:23%">소속(학과)</th><th>직급</th><th>교번 / 학번</th><th class="no-print" style="width:50px">삭제</th></tr></thead><tbody id="travelers"></tbody></table></div><p class="no-print"><button type="button" id="addPerson">출장자 추가</button></p>
+<p>※ 첨부: 출장 관련 증빙자료</p><p id="applicationDate" style="text-align:center"></p><p style="text-align:center">위와 같이 신청하오니 승인하여 주시기 바랍니다.</p>
+</section>
+<section class="panel"><h2>2. 증빙 첨부·연락처</h2><p id="attachmentHelp">출장 관련 증빙자료를 첨부해 주세요.</p><label>PDF·PNG·JPG 첨부 (최대 5개, 각 8MB·합계 16MB)<input type="file" id="files" accept="application/pdf,image/png,image/jpeg" multiple></label><ul id="fileList" class="filelist"></ul><div class="grid"><label>연락 이메일 (선택)<input id="email" type="email" maxlength="180" autocomplete="email"></label><label>연락 전화번호 (선택)<input id="phone" type="tel" maxlength="40" autocomplete="tel"></label></div><p class="small">이메일 인증이나 구글계정 로그인 없이 연락처만 입력합니다.</p><div class="actions" style="margin-top:12px"><button type="button" id="saveDraft">작성내용 파일 저장</button><button type="button" id="loadDraft">저장파일 불러오기</button><input type="file" id="draftFile" accept="application/json,.json" hidden></div><p class="small">저장파일에는 작성내용·서명·첨부자료가 포함됩니다. 다른 기기에서 이어서 작성할 때 불러오세요.</p></section>
+<section class="panel" id="submitPanel"><h2>3. 출장신청자 서명·사업단 제출</h2><div id="signatureArea"><div class="signature"><span>출장신청자:</span><label>출장신청자 성명<input id="faculty" maxlength="60" required></label><div><canvas id="signature" width="600" height="220" aria-label="출장신청자 서명" tabindex="0"></canvas><button type="button" id="clearSignature" class="no-print">서명 지우기</button></div><span>(인)</span></div><p class="small">출장신청자 본인이 내용을 확인한 뒤 마우스 또는 손가락으로 직접 서명해 주세요. 내용을 수정하면 기존 서명이 지워집니다.</p></div>
+<p>제출하면 신청서와 증빙이 관리자 시트에 자동 접수됩니다. 별도 이메일 발송은 필요하지 않습니다.</p><button type="submit" class="primary" id="submit">사업단에 제출</button><p class="small">접수 완료 문구와 접수번호가 표시될 때까지 기다려 주세요.</p></section>
+</form>
+<section class="panel" id="receiptPanel" hidden><h2>사업단 접수 완료</h2><p class="receipt" id="receiptNo"></p><p>신청서와 증빙자료가 관리자 시트에 접수되었습니다. 담당자가 검토 후 nKURIS에 직접 등록합니다.</p><div class="actions"><button id="saveReceipt">접수확인 저장</button><button id="newApplication">새 신청서 작성</button></div></section>
+<p id="status" role="status" aria-live="polite" class="warning"></p>
+<footer>업무관리 문의: 위지은 연구원 · 02-940-5755 · <a href="mailto:jewi@kw.ac.kr">jewi@kw.ac.kr</a><br>시스템 문의: <a href="mailto:uanshin@kw.ac.kr">uanshin@kw.ac.kr</a> / <a href="mailto:airobotics.group@gmail.com">airobotics.group@gmail.com</a></footer>
+</main><script>
+const TRIP_READY = <?!= JSON.stringify(tripReady) ?>;
+const $=id=>document.getElementById(id),form=$('application'),canvas=$('signature'),ctx=canvas.getContext('2d');
+const ready=typeof google!=='undefined'&&google.script&&google.script.run&&TRIP_READY;
+const FIELD_IDS=['category','categoryOther','course','start','end','address','organizer','visit','purpose','purposeOther','content','faculty','email','phone','travelExpenseType','destinationGrade','fareType','departure','arrival','tripDays','conferenceName','meetingCount','providedMealsCount'];
+let requestKey=crypto.randomUUID(),files=[],signed=false,drawing=false,busy=false,receipt=null,retryPayload=null;
+ctx.lineWidth=4;ctx.lineCap='round';ctx.strokeStyle='#173d54';
+$('connection').textContent=ready?'':'접수 연결 전입니다. 작성내용 저장은 가능하며, 사업단 제출은 웹앱 배포 후 사용할 수 있습니다.';
+$('connection').hidden=!!ready;$('submit').disabled=!ready;
+$('applicationDate').textContent=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric'}).format(new Date());
+function status(s){$('status').textContent=s;}
+function clearSignature(){ctx.clearRect(0,0,canvas.width,canvas.height);signed=false;}
+function roles(){return ['교원','직원','TA학생','양성학생'];}
+function addPerson(v={}){
+ if($('travelers').children.length>=50){status('출장자는 최대 50명까지 입력할 수 있습니다.');return;}
+ const row=document.createElement('tr');
+ for(const [key,max]of [['role',20],['name',60],['department',120],['rank',60],['identifier',60]]){
+  const td=document.createElement('td'),el=document.createElement(key==='role'?'select':'input');el.dataset.key=key;el.setAttribute('aria-label',({role:'출장자 구분',name:'성명',department:'소속',rank:'직급',identifier:'교번·학번'})[key]);
+  if(key==='role')for(const text of roles()){const option=document.createElement('option');option.value=text;option.textContent=text;el.append(option);}else el.maxLength=max;
+  el.value=v[key]|| (key==='role'?roles()[0]:'');el.required=['role','name','department'].includes(key);td.append(el);row.append(td);
+ }
+ const td=document.createElement('td');td.className='no-print';const btn=document.createElement('button');btn.type='button';btn.textContent='삭제';btn.onclick=()=>{if($('travelers').children.length===1){status('출장자는 최소 1명이어야 합니다.');return;}row.remove();syncPeopleRequired();clearSignature();};td.append(btn);row.append(td);$('travelers').append(row);syncPeopleRequired();
+}
+function travelers(){return [...$('travelers').children].map(row=>Object.fromEntries([...row.querySelectorAll('[data-key]')].map(el=>[el.dataset.key,el.value.trim()]))).filter(t=>['name','department','rank','identifier'].some(k=>t[k]));}
+function syncPeopleRequired(){[...$('travelers').children].forEach((row,i)=>{const active=i===0||[...row.querySelectorAll('input')].some(el=>el.value.trim());row.querySelectorAll('[data-key]').forEach(el=>el.required=active&&['role','name','department'].includes(el.dataset.key));});}
+function updateRoute(reset=true){
+ $('route').value='양식9';
+ if(reset){$('travelers').replaceChildren();for(let i=0;i<4;i++)addPerson();clearSignature();files=[];renderFiles();}
+}
+function updateOther(id){const other=$(id+'Other');other.hidden=$(id).value!=='기타';other.required=!other.hidden;}
+function renderFiles(){$('fileList').replaceChildren();files.forEach((file,i)=>{const li=document.createElement('li'),span=document.createElement('span'),btn=document.createElement('button');span.textContent=`${i+1}. ${file.name}`;btn.type='button';btn.textContent='삭제';btn.onclick=()=>{files.splice(i,1);renderFiles();clearSignature();};li.append(span,btn);$('fileList').append(li);});}
+function fileData(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(Error('파일을 읽지 못했습니다.'));reader.onload=()=>resolve({name:file.name,mime:file.type,base64:String(reader.result).split(',')[1]});reader.readAsDataURL(file);});}
+$('files').onchange=async()=>{try{const chosen=[...$('files').files];if(files.length+chosen.length>5)throw Error('첨부는 최대 5개입니다.');if(chosen.some(f=>!['application/pdf','image/png','image/jpeg'].includes(f.type)||!f.size||f.size>8*1024*1024))throw Error('PDF·PNG·JPG 파일을 각 8MB 이하로 첨부하세요.');const added=await Promise.all(chosen.map(fileData));if([...files,...added].reduce((n,f)=>n+f.base64.length*3/4,0)>16*1024*1024)throw Error('첨부 합계는 16MB 이하여야 합니다.');files.push(...added);renderFiles();clearSignature();status('');}catch(e){status(e.message);}finally{$('files').value='';}};
+function pos(e){const r=canvas.getBoundingClientRect();return[(e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height];}
+canvas.addEventListener('pointerdown',e=>{if(busy||receipt)return;e.preventDefault();drawing=true;canvas.setPointerCapture(e.pointerId);ctx.beginPath();ctx.moveTo(...pos(e));});
+canvas.addEventListener('pointermove',e=>{if(!drawing)return;ctx.lineTo(...pos(e));ctx.stroke();signed=true;});
+function stop(){drawing=false;}canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);
+$('clearSignature').onclick=clearSignature;
+form.addEventListener('input',e=>{if(!['email','phone','files'].includes(e.target.id))clearSignature();syncPeopleRequired();retryPayload=null;});
+$('route').onchange=()=>{updateRoute();retryPayload=null;};$('addPerson').onclick=()=>{addPerson();clearSignature();};
+for(const id of ['category','purpose'])$(id).onchange=()=>updateOther(id);
+function tripConferenceCheck(){$('conferenceName').required=['학회논문발표','학회단순참석'].includes($('purpose').value);}
+$('purpose').addEventListener('change',tripConferenceCheck);tripConferenceCheck();
+for(const id of ['start','end'])$(id).addEventListener('change',()=>{
+ const start=new Date($('start').value),end=new Date($('end').value);
+ if(!isNaN(start.getTime())&&!isNaN(end.getTime())&&end>=start)$('tripDays').value=Math.ceil((end-start)/86400000)+1;
+});
+function payload(){return{requestKey,route:$('route').value,category:$('category').value==='기타'?'기타: '+$('categoryOther').value.trim():$('category').value,purpose:$('purpose').value==='기타'?'기타: '+$('purposeOther').value.trim():$('purpose').value,...Object.fromEntries(['course','start','end','address','organizer','visit','content','faculty','email','phone','travelExpenseType','destinationGrade','fareType','departure','arrival','tripDays','conferenceName','meetingCount','providedMealsCount'].map(id=>[id,$(id).value.trim()])),travelers:travelers(),signature:signed?canvas.toDataURL('image/png'):'',files};}
+function download(name,text,type='application/json'){const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}
+$('saveDraft').onclick=()=>{const p={version:1,requestKey,route:$('route').value,fields:Object.fromEntries(FIELD_IDS.map(id=>[id,$(id).value])),travelers:travelers(),signature:signed?canvas.toDataURL('image/png'):'',files};download('출장신청서_작성내용.json',JSON.stringify(p));status('작성내용 파일을 저장했습니다. 이 단계에서는 사업단에 접수되지 않습니다.');};
+$('loadDraft').onclick=()=>$('draftFile').click();
+$('draftFile').onchange=async()=>{try{const f=$('draftFile').files[0];if(!f)return;if(f.size>24*1024*1024)throw Error('저장파일이 너무 큽니다.');const d=JSON.parse(await f.text());if(d.version!==1||!Array.isArray(d.travelers)||d.travelers.length>50||!d.fields||d.route!=='양식9'||!Array.isArray(d.files)||d.files.length>5||d.files.some(f=>!f||typeof f.name!=='string'||typeof f.base64!=='string'||typeof f.mime!=='string'))throw Error('출장신청 작성내용 파일을 확인하세요.');
+ $('route').value=d.route;updateRoute(false);for(const id of FIELD_IDS)$(id).value=typeof d.fields[id]==='string'?d.fields[id]:'';for(const id of ['category','purpose'])updateOther(id);$('travelers').replaceChildren();d.travelers.forEach(addPerson);if(!d.travelers.length)addPerson();files=d.files;renderFiles();clearSignature();syncPeopleRequired();requestKey=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(d.requestKey)?d.requestKey:crypto.randomUUID();retryPayload=null;
+ if(d.route==='양식9'&&typeof d.signature==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(d.signature)&&d.signature.length<800000){const image=new Image();image.src=d.signature;await image.decode();ctx.drawImage(image,0,0,canvas.width,canvas.height);signed=true;}
+ status('작성내용과 첨부자료를 불러왔습니다. 내용을 수정하면 기존 서명이 지워집니다.');
+ }catch(e){status(e.message);}finally{$('draftFile').value='';}};
+function setBusy(v){busy=v;document.querySelectorAll('form input,form textarea,form select,form button,#route').forEach(el=>el.disabled=v);$('submit').disabled=v||!ready;}
+form.onsubmit=e=>{e.preventDefault();if(busy||receipt)return;if(!ready){status('웹앱 연결 후 제출할 수 있습니다.');return;}if(!form.reportValidity())return;try{const p=retryPayload||payload();if(p.end<p.start)throw Error('출장 종료가 시작보다 빠릅니다.');if(p.route==='양식9'&&!p.signature)throw Error('출장신청자가 직접 서명해 주세요.');if(!p.files.length)throw Error('출장 관련 증빙을 첨부하세요.');retryPayload=p;setBusy(true);status('신청서와 증빙을 접수하고 있습니다. 화면을 닫지 마세요.');google.script.run.withSuccessHandler(r=>{receipt=r;setBusy(false);form.hidden=true;$('routePanel').hidden=true;$('receiptPanel').hidden=false;$('receiptNo').textContent=r.receipt;status(r.alreadySubmitted?'이미 접수된 신청서입니다. 중복 접수하지 않았습니다.':'사업단 접수가 완료되었습니다. 별도 이메일 발송은 필요하지 않습니다.');$('receiptPanel').scrollIntoView({behavior:'smooth'});}).withFailureHandler(e=>{setBusy(false);status((e.message||String(e))+'\n다시 제출할 때 같은 화면을 사용하세요. 기존 요청을 확인하여 중복 접수를 방지합니다.');}).submitTrip(p);}catch(e){status(e.message);}};
+$('saveReceipt').onclick=()=>download('출장신청_접수확인.txt',`출장신청 접수확인\n접수번호: ${receipt.receipt}\n접수일시: ${receipt.receivedAt}\n사업단 관리자 시트 자동 접수\nnKURIS 등록: 사업단 담당자가 별도 처리`,'text/plain;charset=utf-8');
+$('newApplication').onclick=()=>{if(!confirm('새 신청서를 작성하시겠습니까? 현재 접수확인을 먼저 저장해 주세요.'))return;form.reset();files=[];renderFiles();clearSignature();receipt=null;requestKey=crypto.randomUUID();retryPayload=null;updateRoute();form.hidden=false;$('routePanel').hidden=false;$('receiptPanel').hidden=true;status('');window.scrollTo(0,0);};
+for(let i=0;i<4;i++)addPerson();syncPeopleRequired();updateRoute(false);
+</script></body></html>
