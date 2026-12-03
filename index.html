@@ -40,6 +40,7 @@ header{padding:16px 0 18px}main{padding-top:22px!important;padding-bottom:22px!i
 .admin-panel .form-list .open{margin:0}.admin-panel .form-list td{padding:7px 14px}.unified-row p{line-height:1.4}
 .admin-panel .form-list th:nth-child(3){padding-left:24px}.admin-panel .form-list td:nth-child(3) .all-muted{display:inline-block;padding-left:10px;line-height:1.4}.admin-panel .form-list td:nth-child(3) .open{margin-left:0}.unified-row{align-items:center;padding:14px}.unified-row h2,.unified-row p{line-height:1.4}.unified-row p{align-self:center}.admin-panel{padding:14px}
 .admin-table{table-layout:fixed;min-width:650px}.admin-table .col-a{width:90px}.admin-table .col-c{width:300px}.unified-box{padding:0 14px!important;overflow-x:auto}.unified-box .form-list{border-collapse:collapse}.unified-box td{border-bottom:0!important;padding:14px!important}.unified-box strong{font-size:17px;margin-right:16px}.unified-desc{font-size:13px;color:var(--muted)}.unified-box td .open{margin:0!important}
+.staff-guide{margin-top:8px;padding:9px 10px;border-left:3px solid var(--teal);background:#f5faf9;border-radius:4px;font-size:12px;line-height:1.55}.staff-guide strong{display:block;font-size:12px;color:var(--ink)}.staff-guide ol{margin:4px 0 0;padding-left:18px}.staff-guide li{padding:1px 0}
 </style>
 </head>
 <body><header><div class="wrap"><h1>로봇특성화대학사업단 서식자동화시스템</h1><p>사용자별 서식을 확인하거나 전체 서식 목록에서 검색하세요.</p></div></header><main class="wrap">
@@ -65,7 +66,6 @@ function renderForms(){
  if(admin){
   const section=el('section','admin-panel');section.style.maxWidth='none';
   section.append(el('h2','','양식별 관리자 바로가기'));
-  section.append(el('p','','양식 1·2 직원 처리: 신청서 선택 → 산단제출용 탭 열기 → 내용 확인·필요 시 수정 → 서명 확인 → 파일 > 다운로드 > PDF 저장 → 지정 드라이브 업로드.'));
   const wrap=el('div','table-scroll'),table=el('table','form-list'),head=el('thead'),headers=el('tr');
   for(const name of ['번호','서식명','관리자 접속']){const th=el('th','',name);th.setAttribute('scope','col');headers.append(th);}
   head.append(headers);table.classList.add('admin-table');const cg=el('colgroup');for(const c of ['col-a','col-b','col-c']){cg.append(el('col',c));}table.append(cg);table.append(head);const body=el('tbody');
@@ -80,8 +80,14 @@ function renderForms(){
     '양식 15':{url:'https://drive.google.com/drive/folders/1qxfFfaTwqEJBSN75PcotlcnUfiex7VnD',label:'개인정보 이용 동의서 관리 폴더'}
   };
   for(const r of formRows.filter(x=>/^양식 [0-9]+$/.test(x.number))){
-   const tr=el('tr'),entry=links[r.number],cell=el('td');
-   tr.append(el('td','',r.number),el('td','',r.name));
+   const tr=el('tr'),entry=links[r.number],cell=el('td'),nameCell=el('td');
+   nameCell.append(el('span','',r.name));
+   if(r.number==='양식 1'||r.number==='양식 2'){
+    const guide=el('div','staff-guide'),heading=el('strong','','직원용 신청서 처리 안내'),steps=el('ol');
+    for(const step of ['신청서 선택 → 산단제출용 탭 열기','내용 확인 및 필요 시 수정','교수·사업단장 서명 자동 삽입 확인','파일 → 다운로드 → PDF(.pdf) 저장','지정된 구글 드라이브 폴더에 업로드'])steps.append(el('li','',step));
+    guide.append(heading,steps);nameCell.append(guide);
+   }
+   tr.append(el('td','',r.number),nameCell);
    if(entry){const link=el('a','open',entry.label);link.href=entry.url;link.target='_blank';link.rel='noopener noreferrer';cell.append(link);}
    else if(['양식 5','양식 6','양식 7'].includes(r.number))cell.append(el('span','all-muted','기존 사업단 서식'));
    else cell.append(el('span','all-muted','관리자 링크 준비 중'));
