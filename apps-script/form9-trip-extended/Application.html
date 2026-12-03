@@ -82,7 +82,7 @@ function tripConferenceCheck(){$('conferenceName').required=['학회논문발표
 $('purpose').addEventListener('change',tripConferenceCheck);tripConferenceCheck();
 for(const id of ['start','end'])$(id).addEventListener('change',()=>{
  const start=new Date($('start').value),end=new Date($('end').value);
- if(!isNaN(start.getTime())&&!isNaN(end.getTime())&&end>=start)$('tripDays').value=Math.ceil((end-start)/86400000)+1;
+ if(!isNaN(start.getTime())&&!isNaN(end.getTime())&&end>=start)$('tripDays').value=Math.round((Date.parse($('end').value.slice(0,10)+'T00:00:00')-Date.parse($('start').value.slice(0,10)+'T00:00:00'))/86400000)+1;
 });
 function payload(){return{requestKey,route:$('route').value,category:$('category').value==='기타'?'기타: '+$('categoryOther').value.trim():$('category').value,purpose:$('purpose').value==='기타'?'기타: '+$('purposeOther').value.trim():$('purpose').value,...Object.fromEntries(['course','start','end','address','organizer','visit','content','faculty','email','phone','travelExpenseType','destinationGrade','fareType','departure','arrival','tripDays','conferenceName','meetingCount','providedMealsCount'].map(id=>[id,$(id).value.trim()])),travelers:travelers(),signature:signed?canvas.toDataURL('image/png'):'',files};}
 function download(name,text,type='application/json'){const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}
