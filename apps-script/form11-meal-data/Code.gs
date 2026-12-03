@@ -84,7 +84,7 @@ function submitMealData(raw) {
       items.getRange(target,5,rows.length,1).setNumberFormat('yyyy-mm-dd hh:mm');
       items.getRange(target,7,rows.length,1).setNumberFormat('#,##0');
     }else if(n!==p.rows.length){
-      throw Error('출장 내역이 아닌 식대내역이 일부만 기록되었습니다. 담당자가 확인해야 합니다.');
+      throw Error('식대내역이 일부만 기록되었습니다. 담당자가 확인해야 합니다.');
     }
     SpreadsheetApp.flush();
     return {receipt,receivedAt:receivedAt.toISOString(),alreadySubmitted};
