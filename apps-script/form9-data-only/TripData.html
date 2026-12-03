@@ -28,12 +28,14 @@ button:disabled{opacity:.55;cursor:wait}
 <section><h2>1. 출장 정보</h2>
 <div class="grid">
 <label>업무구분<select id="category" required><option value="">선택</option><option>교과목 개발</option><option>기업협업 교과목</option><option>비교과 프로그램</option><option>기타</option></select></label>
+<label id="categoryOtherLabel" hidden>기타 업무구분<input id="categoryOther" maxlength="100"></label>
 <label>교과목·프로그램명<input id="course" required maxlength="200"></label>
 </div>
 <div class="grid"><label>출장 시작<input id="start" required type="datetime-local"></label><label>출장 종료<input id="end" required type="datetime-local"></label></div>
 <label>출장지 주소<input id="address" required maxlength="300"></label>
 <div class="grid"><label>주관기관 (선택)<input id="organizer" maxlength="150"></label><label>방문처 (선택)<input id="visit" maxlength="150"></label></div>
 <label>출장목적<select id="purpose" required><option value="">선택</option><option>학회논문발표</option><option>학회단순참석</option><option>교과 관련</option><option>비교과 관련</option><option>기타</option></select></label>
+<label id="purposeOtherLabel" hidden>기타 출장목적<input id="purposeOther" maxlength="170"></label>
 <label>출장내용<textarea id="content" maxlength="3000" required></textarea></label>
 </section>
 <section><h2>2. 출장자 내역</h2><div class="travelers"><table aria-label="출장자 내역">
@@ -77,10 +79,20 @@ function addPerson(){
 function travelers(){return Array.from($('people').children).map(row=>Object.fromEntries(Array.from(row.querySelectorAll('[data-key]')).map(el=>[el.dataset.key,el.value.trim()])));}
 function formData(){
  const fields=Object.fromEntries(['category','course','start','end','address','organizer','visit','purpose','content','faculty','email','phone'].map(k=>[k,$(k).value.trim()]));
+ if(fields.category==='기타')fields.category='기타: '+$('categoryOther').value.trim();
+ if(fields.purpose==='기타')fields.purpose='기타: '+$('purposeOther').value.trim();
  return {requestKey,route:'양식9',...fields,travelers:travelers()};
 }
 function lockInput(v){busy=v;form.querySelectorAll('input,select,textarea,button').forEach(el=>el.disabled=v);$('submit').disabled=v;}
 $('addPerson').onclick=addPerson;
+for(const id of ['category','purpose']){
+ $(id).addEventListener('change',()=>{
+  const show=$(id).value==='기타';
+  $(id+'OtherLabel').hidden=!show;
+  $(id+'Other').required=show;
+  if(!show)$(id+'Other').value='';
+ });
+}
 form.addEventListener('submit',e=>{
  e.preventDefault();if(busy||receipt)return;
  if(!form.reportValidity())return;
