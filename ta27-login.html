@@ -15,7 +15,6 @@ h1{font-size:23px}p{color:#4c6257}button{display:inline-block;padding:12px 18px;
 <h1>2027학년도 TA 활동일지</h1>
 <p>사업단 통합관리자 명단에 등록된 Google 계정으로 로그인하세요. 학생은 본인 활동일지만 열 수 있습니다.</p>
 <div><button id="google" type="button">Google 계정으로 로그인</button><button id="open" type="button" disabled>활동일지 열기</button></div>
-<p><a href="https://script.google.com/macros/s/AKfycbz5x7vUrn7bF1bwchTzABtIvHIo_hYN7yokOrSJOY_ye27nz5b6X0yydHPuc1eTw1IHTA/exec" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 18px;background:#146544;color:white;text-decoration:none;border-radius:7px;font-weight:700">마스터·직원 TA 관리자 접속</a></p>
 <p id="status" role="status" aria-live="polite">Google 계정 로그인 전</p>
 <small>2026년 TA 시스템과 기존 관리자 화면은 변경되지 않습니다.</small>
 </main>
@@ -31,7 +30,7 @@ function note(s,bad){$('status').textContent=s;$('status').classList.toggle('err
 function ready(){
  if(!/^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(CLIENT_ID)){
   $('google').disabled=true;
-  note('학생용 Google 로그인 설정이 완료되지 않았습니다. 마스터·직원은 아래 TA 관리자 접속을 이용하세요.',true);return;
+  note('로그인 준비 중: Google OAuth 웹 클라이언트 ID가 아직 설정되지 않았습니다.',true);return;
  }
  if(!window.google?.accounts?.oauth2){note('Google 로그인 모듈을 불러오지 못했습니다. 새로고침하세요.',true);return;}
  oauthClient=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:'openid email',
