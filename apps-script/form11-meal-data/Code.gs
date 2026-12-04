@@ -7,7 +7,7 @@ const MEAL_DB=Object.freeze({
   spreadsheetId:'1avfjr-80RVgd5z6M-lF_5ehFsdhHF64-cEEMmt4VB4s',
   sheetName:'신청서취합',
   headers:['접수번호','접수일시','사업명','과제책임자','구분',
-    '교과목명 또는 비교과프로그램명','신청일','신청자 성명','신청자 서명 이미지',
+    '교과목명 또는 비교과프로그램명','신청일','신청자 성명','신청자 서명 파일 링크',
     '참여 유형','성명','근무일시','업무 내용','사용금액(원)',
     '신청서 행번호','요청키','내용해시'],
   project:'로봇특성화대학사업단',
@@ -62,7 +62,7 @@ function submitMealData(raw){
         receivedAt:mealIso_(sheet.getRange(row,2).getValue())};
     }
     const now=new Date();
-    const receipt='ML-'+Utilities.formatDate(now,'Asia/Seoul','yyyyMMdd')+'-'+p.requestKey.replace(/-/g,'').slice(0,16).toUpperCase();
+    const receipt='ML-'+Utilities.formatDate(now,'Asia/Seoul','yyyyMMdd')+'-'+p.requestKey.replace(/-/g,'').toUpperCase();
     const signatureLink=mealStoreSignature_(receipt,p.signature);
     const rows=p.rows.map((item,i)=>[
       receipt,now,MEAL_DB.project,MEAL_DB.principal,p.category,p.course,
