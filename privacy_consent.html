@@ -104,6 +104,8 @@ h1{font-size:23px;letter-spacing:-.045em;text-align:center;margin:18px 0 18px;co
  .date-line{margin-top:21px}
  .recipient{margin-top:13px}
 }
+/* 사업단 공식 공통 로고를 원본 비율(150 x 14 mm) 그대로 표시 */
+.official-header-image{display:block;width:150mm;max-width:100%;height:14mm;object-fit:contain;object-position:left center;margin:0 0 3mm}
 /* 양식 15: A4 한 페이지 활용 및 원본 본문 약 10pt */
 .paper{display:flex;flex-direction:column}
 .paper form{display:flex;flex-direction:column;flex:1}
@@ -111,7 +113,8 @@ h1{font-size:23px;letter-spacing:-.045em;text-align:center;margin:18px 0 18px;co
 .paper .recipient{margin-bottom:3mm}
 .honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;opacity:0!important}
 @media print{
- .paper{height:297mm;min-height:297mm;max-height:none;overflow:visible;padding:12mm 13mm 12mm}
+ .paper{height:297mm;min-height:297mm;max-height:none;overflow:visible;padding:9mm 13mm 10mm}
+ .official-header-image{width:150mm;height:14mm;margin-bottom:1mm}
  .paper form{flex:1}
  .paper .date-line{margin-top:auto}
  .clause{font-size:12.4px;line-height:1.48;margin-bottom:7px}
@@ -144,9 +147,9 @@ h1{font-size:23px;letter-spacing:-.045em;text-align:center;margin:18px 0 18px;co
 </div>
 <main>
  <article class="paper" aria-label="개인정보 이용 동의서 A4">
+  <img class="official-header-image" src="./assets/official_hwp_header.svg" alt="광운대학교 및 로봇특성화대학사업단 공식 로고" width="567" height="53">
   <div class="document-top">
    <span class="form-number">첨부 · 양식 15.</span>
-   <span class="brand">광운대학교 · 로봇특성화대학사업단</span>
   </div>
   <h1>개인정보 이용 동의서</h1>
   <form id="consentForm" autocomplete="off" method="post" target="_blank" accept-charset="UTF-8">
