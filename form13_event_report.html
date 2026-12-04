@@ -38,7 +38,7 @@ textarea{resize:vertical;min-height:115px;line-height:1.5}
 </head>
 <body>
 <header class="top"><strong>양식 13 · 행사 개최 결과보고서</strong><div class="actions"><a class="act" href="./index.html">서식 목록</a><a class="act" href="./form12_event_application.html">양식 12 신청서</a><button type="button" id="load12">양식 12 임시저장 불러오기</button><button type="button" id="save">임시저장</button><button type="button" class="primary" id="print">검토용 PDF 저장</button></div></header>
-<p class="note"><b>개발검증 화면.</b> 양식 12의 자동입력은 현재 브라우저의 임시저장 자료에 한정됩니다. 사진은 이 화면에서만 미리보기·인쇄됩니다. 사업단 공용 접수, 증빙 업로드, 사업단장 승인 서명은 아직 연동되지 않았습니다.</p>
+<p class="note"><b>개발검증 화면.</b> 양식 12의 자동입력은 현재 브라우저의 임시저장 자료에 한정됩니다. 사진은 이 화면에서만 미리보기·인쇄되며 브라우저 임시저장에는 포함되지 않습니다. 사업단 공용 접수, 증빙 업로드, 사업단장 승인 서명은 아직 연동되지 않았습니다.</p>
 <main class="paper">
 <div class="formnum">첨부 · 양식 13.</div><h1>(사업단 주관) 행사 결과보고서</h1>
 <table class="info"><tbody>
@@ -67,8 +67,8 @@ textarea{resize:vertical;min-height:115px;line-height:1.5}
 const $=id=>document.getElementById(id),key='airobotics.form13.event.report.draft.v1',source='airobotics.form12.event.draft.v1',canvas=$('signature'),ctx=canvas.getContext('2d');
 let hasSignature=false,painting=false;
 const fields=['eventName','startAt','endAt','venue','attendeeCount','reportContent','requestDate','applicant'];
-function data(){return Object.fromEntries(fields.map(id=>[id,$(id).value.trim()]))}
-function fill(d){for(const id of fields)if(d[id]!=null)$(id).value=d[id]}
+function data(){return {...Object.fromEntries(fields.map(id=>[id,$(id).value.trim()])),signature:hasSignature?canvas.toDataURL('image/png'):''}}
+function fill(d){for(const id of fields)if(d[id]!=null)$(id).value=d[id];ctx.clearRect(0,0,canvas.width,canvas.height);hasSignature=false;if(typeof d.signature==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(d.signature)){const img=new Image();img.onload=()=>{ctx.drawImage(img,0,0,canvas.width,canvas.height);hasSignature=true;};img.src=d.signature;}}
 function validate(){
  if(!$('eventName').value.trim()||!$('startAt').value||!$('endAt').value||!$('venue').value.trim()||!$('reportContent').value.trim()||!$('attendeeCount').value||!$('requestDate').value||!$('applicant').value.trim()){$('status').textContent='행사명·일시·장소·참석인원·행사내용·보고일·작성자를 입력하세요.';return false}
  if($('endAt').value<$('startAt').value){$('status').textContent='종료일시는 시작 이후여야 합니다.';return false}
@@ -82,7 +82,7 @@ function read12(){
  $('status').textContent='양식 12의 행사명·일시·장소·신청자 정보를 불러왔습니다. 행사 결과를 작성하세요.';
  }catch(e){$('status').textContent='양식 12 임시저장 내용을 불러올 수 없습니다.'}
 }
-function save(){if(!validate())return;try{const str=JSON.stringify(data());localStorage.setItem(key,str);$('status').textContent='이 브라우저에만 임시저장했습니다. 사진과 서명은 저장되지 않으므로 PDF에 포함하여 보관하세요.'}catch(e){$('status').textContent='임시저장 실패';}}
+function save(){try{const str=JSON.stringify(data());localStorage.setItem(key,str);if(localStorage.getItem(key)!==str)throw Error('저장 검증 실패');$('status').textContent='작성 중 내용과 서명을 이 브라우저에 임시저장했습니다. 행사 사진은 저장되지 않으므로 PDF 출력 전에 다시 첨부하세요.';}catch(e){$('status').textContent='임시저장 실패';}}
 async function setPhoto(n,file){
  const box=$('photoBox'+n),image=$('photoPreview'+n);
  box.dataset.loaded='false';image.removeAttribute('src');
