@@ -35,30 +35,40 @@ textarea{resize:vertical;min-height:115px;line-height:1.5}
 @page{size:A4;margin:10mm}
 @media print{html,body{background:white!important}.top,.note,.sign-tools,.status,.no-print{display:none!important}.paper{box-shadow:none;width:auto;min-height:0;margin:0;padding:0}.paper h1{margin:5mm 0 8mm}table,tbody,tr,.photo-area{break-inside:avoid}textarea,input{border:0!important;background:transparent!important;padding:0!important}textarea{resize:none;overflow:hidden}.photo input{display:none}.photo{border:1px solid #bbb;min-height:37mm}.photo img{max-height:40mm}.sigbox{border:0}.approval{margin-top:10mm}}
 </style>
+<link rel="stylesheet" href="./assets/official_forms.css">
+<style>
+.official-paper .print-field{display:none}
+.official-paper .official-table .official-period{font-size:7.9pt;line-height:1.2;word-break:keep-all}
+@media print{.official-paper .print-field{display:inline!important}.official-paper .on-screen-field{display:none!important}}
+</style>
 </head>
 <body>
 <header class="top"><strong>양식 13 · 행사 개최 결과보고서</strong><div class="actions"><a class="act" href="./index.html">서식 목록</a><a class="act" href="./form12_event_application.html">양식 12 신청서</a><button type="button" id="load12">양식 12 임시저장 불러오기</button><button type="button" id="save">임시저장</button><button type="button" class="primary" id="print">검토용 PDF 저장</button></div></header>
 <p class="note"><b>개발검증 화면.</b> 양식 12의 자동입력은 현재 브라우저의 임시저장 자료에 한정됩니다. 사진은 이 화면에서만 미리보기·인쇄되며 브라우저 임시저장에는 포함되지 않습니다. 사업단 공용 접수, 증빙 업로드, 사업단장 승인 서명은 아직 연동되지 않았습니다.</p>
-<main class="paper">
-<div class="formnum">첨부 · 양식 13.</div><h1>(사업단 주관) 행사 결과보고서</h1>
-<table class="info"><tbody>
-<tr><th colspan="2">행사 개요</th></tr>
-<tr><th><label for="eventName">행사명</label></th><td><input id="eventName" type="text" maxlength="180"></td></tr>
-<tr><th>일시</th><td><div class="row-dates"><input id="startAt" type="datetime-local" aria-label="시작 일시"><span>~</span><input id="endAt" type="datetime-local" aria-label="종료 일시"></div></td></tr>
-<tr><th><label for="venue">장소</label></th><td><input id="venue" type="text" maxlength="200"></td></tr>
-<tr><th><label for="attendeeCount">참석인원</label></th><td><input id="attendeeCount" type="number" min="0" step="1" max="99999" style="max-width:180px" aria-label="참석 인원"> 명</td></tr>
-<tr><th><label for="reportContent">행사 내용</label></th><td><textarea id="reportContent" rows="8" maxlength="9000"></textarea></td></tr>
-<tr><th>행사 사진</th><td><div class="photo-area">
+<main class="paper official-paper">
+<img class="official-header" src="./assets/official_hwp_header.svg" alt="광운대학교 · 로봇특성화대학사업단" width="567" height="53">
+<div class="attachment-line"><strong>첨부</strong><span>양식 13. 행사 개최 결과보고서</span></div>
+<div class="official-spacer"></div>
+<table class="official-table" aria-label="사업단 원본 양식 13 행사 개최 결과보고서">
+<colgroup><col style="width:23.2mm"><col style="width:15.8mm"><col style="width:43.1mm"><col style="width:16.65mm"><col style="width:51.25mm"></colgroup>
+<tbody>
+<tr><th colspan="5" class="official-title">(사업단 주관) 행사 결과보고서</th></tr>
+<tr class="form13-detail"><th rowspan="3">행사 개요</th><th><label for="eventName">행사명</label></th><td colspan="3" class="input-cell"><input id="eventName" type="text" maxlength="180"></td></tr>
+<tr class="form13-detail"><th>일시</th><td class="input-cell form13-date"><div class="row-dates on-screen-field"><input id="startAt" type="datetime-local" aria-label="시작 일시"><span>~</span><input id="endAt" type="datetime-local" aria-label="종료 일시"></div><span class="print-field official-period" id="printPeriod"></span></td><th><label for="venue">장소</label></th><td class="input-cell"><input id="venue" type="text" maxlength="200"></td></tr>
+<tr class="form13-detail"><th><label for="attendeeCount">참석인원</label></th><td colspan="3" class="input-cell"><input id="attendeeCount" type="number" min="0" step="1" max="99999" style="max-width:31mm" aria-label="참석 인원"> 명</td></tr>
+<tr><th>행사 내용</th><td colspan="4" class="input-cell form13-content"><textarea id="reportContent" maxlength="9000"></textarea></td></tr>
+<tr><th>행사 사진</th><td colspan="4" class="input-cell form13-photo"><div class="photo-area">
 <div class="photo" id="photoBox1" data-loaded="false"><span class="empty">행사 사진 1</span><img id="photoPreview1" alt="행사 사진 1"><input type="file" id="photo1" accept="image/jpeg,image/png,image/webp" aria-label="행사 사진 1 첨부"></div>
 <div class="photo" id="photoBox2" data-loaded="false"><span class="empty">행사 사진 2</span><img id="photoPreview2" alt="행사 사진 2"><input type="file" id="photo2" accept="image/jpeg,image/png,image/webp" aria-label="행사 사진 2 첨부"></div>
 </div></td></tr>
-</tbody></table>
-<p class="attachment">※ 첨부 : 결과보고서, 참석자 명단, 항목별 관련 증빙자료 등 (현재 버전은 공용 서버 업로드 미연결)</p>
-<p class="declare">위와 같이 결과보고서를 제출하오니 승인하여 주시기 바랍니다.</p>
-<div class="date"><input id="requestDate" type="date" aria-label="보고일"></div>
-<div class="sign"><span>로봇특성화대학사업단 참여교직원 :</span><input id="applicant" type="text" maxlength="100" aria-label="작성자 이름" placeholder="작성자 이름"><span>(인)</span><div class="sigbox"><canvas id="signature" width="408" height="132" aria-label="작성자 서명"></canvas></div></div>
+</tbody>
+</table>
+<p class="official-attachment">※ 첨부 : 결과보고서, 참석자 명단, 항목별 관련 증빙자료 등</p>
+<p class="official-declare">위와 같이 결과보고서를 제출하오니 승인하여 주시기 바랍니다.</p>
+<div class="official-date"><input class="on-screen-field" id="requestDate" type="date" aria-label="보고일"><span class="print-field" id="printRequestDate"></span></div>
+<div class="official-applicant"><span>로봇특성화대학사업단 참여교직원:</span><input id="applicant" type="text" maxlength="100" aria-label="작성자 이름"><span>(인)</span><div class="sigbox"><canvas id="signature" width="408" height="132" aria-label="작성자 서명"></canvas></div></div>
 <div class="sign-tools"><button type="button" id="clearSign">서명 지우기</button></div>
-<div class="approval"><span>위의 내용을 승인합니다.</span><div style="margin-top:10px">로봇특성화대학사업단장 최용훈 (인) <span class="draft">사업단 승인 전</span></div></div>
+<div class="official-approval"><span>위의 내용을 승인합니다.</span><span class="approval-name">로봇특성화대학사업단장 최용훈 (인) <span class="draft">사업단 승인 전</span></span></div>
 </main>
 <div id="status" class="status" role="status" aria-live="polite">원본 양식 13 항목을 기준으로 작성한 검토용 서식입니다.</div>
 <script>
@@ -82,6 +92,10 @@ function read12(){
  $('status').textContent='양식 12의 행사명·일시·장소·신청자 정보를 불러왔습니다. 행사 결과를 작성하세요.';
  }catch(e){$('status').textContent='양식 12 임시저장 내용을 불러올 수 없습니다.'}
 }
+
+function dateText(s){if(!s)return'';const p=String(s).slice(0,10).split('-');return p.length===3?p[0]+'년 '+Number(p[1])+'월 '+Number(p[2])+'일':'';}
+function printPeriod(){const a=$('startAt').value,b=$('endAt').value;if(!a||!b)return'';const day=s=>s.slice(0,10).replaceAll('-','.'),time=s=>s.slice(11,16);return a.slice(0,10)===b.slice(0,10)?day(a)+' '+time(a)+' ~ '+time(b):day(a)+' '+time(a)+' ~ '+day(b)+' '+time(b);}
+function syncOfficialPrint(){$('printPeriod').textContent=printPeriod();$('printRequestDate').textContent=dateText($('requestDate').value);}
 function save(){try{const str=JSON.stringify(data());localStorage.setItem(key,str);if(localStorage.getItem(key)!==str)throw Error('저장 검증 실패');$('status').textContent='작성 중 내용과 서명을 이 브라우저에 임시저장했습니다. 행사 사진은 저장되지 않으므로 PDF 출력 전에 다시 첨부하세요.';}catch(e){$('status').textContent='임시저장 실패';}}
 async function setPhoto(n,file){
  const box=$('photoBox'+n),image=$('photoPreview'+n);
@@ -102,6 +116,6 @@ $('save').addEventListener('click',save);
 $('print').addEventListener('click',()=>{if(!validate())return;if(!hasSignature){$('status').textContent='작성자 서명을 입력한 뒤 PDF를 저장하세요.';return}window.print()});
 try{const s=localStorage.getItem(key);if(s)fill(JSON.parse(s));else read12();}catch(e){$('status').textContent='저장된 내용을 읽지 못했습니다.'}
 if(!$('requestDate').value)$('requestDate').value=new Date().toLocaleDateString('en-CA');
-window.addEventListener('beforeprint',()=>{$('reportContent').style.height=Math.max(115,$('reportContent').scrollHeight)+'px'});
+window.addEventListener('beforeprint',syncOfficialPrint);
 })();
 </script></body></html>
