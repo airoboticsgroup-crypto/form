@@ -96,7 +96,7 @@ function renderForms(){
   table.append(body);wrap.append(table);section.append(wrap);out.append(section);
   const unified=el('section','admin-panel unified-box');unified.style.maxWidth='none';unified.style.marginTop='14px';
   const ut=el('table','form-list admin-table'),ucg=el('colgroup');for(const c of ['col-a','col-b','col-c'])ucg.append(el('col',c));ut.append(ucg);
-  const utr=el('tr'),utd=el('td');utd.colSpan=2;const strong=el('strong','','통합관리자');utd.append(strong,el('span','unified-desc','교육TA·실습TA 활동일지, 명단 관리, 계정·권한을 기존 통합관리자에서 처리합니다.'));
+  const utr=el('tr'),utd=el('td');utd.colSpan=2;const strong=el('strong','','통합관리자: 1차년도');utd.append(strong,el('span','unified-desc','교육TA·실습TA 활동일지, 명단 관리, 계정·권한을 기존 통합관리자에서 처리합니다.'));
   const ltd=el('td');const link=el('a','open','통합관리자 접속');link.href=ADMIN_URL;link.target='_blank';link.rel='noopener noreferrer';ltd.append(link);
   utr.append(utd,ltd);const utb=el('tbody');utb.append(utr);ut.append(utb);unified.append(ut);out.append(unified);
   return;
