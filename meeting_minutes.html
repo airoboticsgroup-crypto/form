@@ -153,8 +153,11 @@ tr.attendee-row{height:34px}
 .submit-actions{display:flex;justify-content:flex-end;margin-top:20px;padding-top:14px;border-top:1px solid #d0dfd6}
 .submit-actions button.primary{min-height:42px;min-width:155px;padding:10px 22px;border:1px solid #176248;border-radius:6px;background:#176248;color:#fff;font-size:13px;font-weight:700}
 .submit-actions button.primary:disabled{opacity:.5;cursor:not-allowed}
+.submit-actions button.primary.is-complete:disabled{opacity:1;background:#176248;border-color:#176248;color:#fff;font-weight:800;cursor:default}
 .status.submit-status{color:#275b40;min-height:20px;margin-top:9px;text-align:right;font-size:12px;line-height:1.6}
 .status.submit-status.error{color:#ae3a32}
+.status.submit-status.submitted{color:#155c3d;font-size:13px;font-weight:600;line-height:1.6}
+.status.submit-status.submitted strong{display:inline-block;margin-right:6px;font-size:20px;font-weight:900;color:#155c3d}
 @media(max-width:720px){.submit-actions button.primary{width:100%}.status.submit-status{text-align:left}}
 </style>
 </head>
@@ -277,7 +280,7 @@ tr.attendee-row{height:34px}
  signatureCanvas.addEventListener("pointermove",event=>{if(!signatureActive)return;event.preventDefault();const pos=signPos(event);signatureContext.lineTo(pos.x,pos.y);signatureContext.stroke();});
  for(const name of ["pointerup","pointercancel","lostpointercapture"])signatureCanvas.addEventListener(name,()=>{signatureActive=false;});
  $("clearWriterSignature").addEventListener("click",clearSignature);
- function report(message,error=false){status.textContent=message;status.className="status"+(error?" error":"");}
+ function report(message,error=false){status.textContent=message;status.className="status submit-status no-print"+(error?" error":"");}
  function makeAttendee(){
   if(rows.children.length>=30){report("참석자는 최대 30명까지 입력할 수 있습니다.",true);return;}
   const tr=document.createElement("tr");tr.className="attendee-row";
