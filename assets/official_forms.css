@@ -71,3 +71,39 @@
  .official-paper .official-table input,.official-paper .official-table textarea{font-size:11px}
  .official-paper .official-applicant{flex-wrap:wrap;font-size:11px}
 }
+
+
+/* 작성 화면에서만 서명 위치를 안내하고 공식 제출용 인쇄에서는 완전히 제거 */
+@media screen {
+ .official-paper .official-applicant .sigbox {
+  position:relative;
+  border:1px dashed #28799a;
+  border-radius:3px;
+  background:#f5fbff;
+  box-sizing:border-box;
+  cursor:crosshair;
+ }
+ .official-paper .official-applicant .sigbox canvas {
+  display:block;
+  position:relative;
+  z-index:1;
+ }
+ .official-paper .official-applicant .sigbox .signature-guide {
+  position:absolute;
+  inset:0;
+  z-index:2;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  pointer-events:none;
+  color:#315e75;
+  font-size:8pt;
+  white-space:nowrap;
+  font-weight:600;
+ }
+ .official-paper .official-applicant .sigbox[data-signed="true"] .signature-guide {display:none}
+}
+@media print {
+ .official-paper .official-applicant .sigbox {border:0!important;background:transparent!important;box-shadow:none!important}
+ .official-paper .official-applicant .sigbox .signature-guide {display:none!important}
+}
