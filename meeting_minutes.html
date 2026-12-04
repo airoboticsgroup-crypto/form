@@ -402,7 +402,7 @@ tr.attendee-row{height:34px}
   if(!confirm("서명된 회의록 PDF를 이미 저장했습니까? 메일 작성창이 열리며 PDF는 자동 첨부되지 않습니다. 직접 첨부하여 발송해야 제출됩니다."))return;
   const writer=$("writerName").value.trim(),date=$("meetingAt").value.slice(0,10),cat=choice("meetingCategory","categoryOther");
   const subject="[양식14 회의록 제출] "+writer+" "+date;
-  const body="양식 14 회의록을 제출합니다.\\n\\n작성자: "+writer+"\\n회의일시: "+$("meetingAt").value.replace("T"," ")+"\\n구분: "+cat+"\\n\\n서명된 회의록 PDF 파일을 직접 첨부하여 발송하세요.\\n영수증은 기존 공개 영수증 폴더에 별도로 제출합니다.\\n※ 회의록 PDF는 공개 영수증 폴더에 업로드하지 마세요.";
+  const body="양식 14 회의록을 제출합니다.\n\n작성자: "+writer+"\n회의일시: "+$("meetingAt").value.replace("T"," ")+"\n구분: "+cat+"\n\n서명된 회의록 PDF 파일을 직접 첨부하여 발송하세요.\n영수증은 기존 공개 영수증 폴더에 별도로 제출합니다.\n※ 회의록 PDF는 공개 영수증 폴더에 업로드하지 마세요.";
   report("메일 작성창을 엽니다. PDF를 직접 첨부하고 발송하기 전까지 사업단 제출은 완료되지 않습니다.");
   window.location.href="mailto:ai.robot.kw@gmail.com?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
  });
