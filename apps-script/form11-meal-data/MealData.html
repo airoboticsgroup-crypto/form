@@ -43,6 +43,11 @@ td textarea{min-height:58px}td .remove{padding:5px}
 </div>
 <div class="grid"><label>신청자 성명<input id="applicant" maxlength="60" required></label>
 <label>신청일<input id="date" type="date" required></label></div>
+<div class="grid">
+<label>회의록 분류<select id="meetingCategory" required><option value="">선택하세요</option><option>교과</option><option>비교과</option><option>기타</option></select></label>
+<label>담당교수 성명<input id="professor" maxlength="60" required placeholder="교수 성명"></label>
+</div>
+<p class="muted">회의록은 <strong>교과·비교과·기타 → 담당교수 폴더</strong>로 자동 분류하고, 같은 교수의 기존 폴더를 재사용합니다.</p>
 <div class="sign-section"><strong>신청자 서명</strong>
 <p class="sign-help">원본 신청서의 서명 항목도 보존합니다. 직접 서명하거나 PNG/JPG 이미지로 등록할 수 있습니다. 서명은 PDF가 아닌 파일 링크로 엑셀에 취합됩니다.</p>
 <canvas id="signatureCanvas" width="700" height="180" aria-label="신청자 직접 서명"></canvas>
@@ -52,14 +57,18 @@ td textarea{min-height:58px}td .remove{padding:5px}
 </div>
 </section>
 <section><h2>2. 야간·휴일 식대내역</h2>
-<div class="table-wrap"><table><colgroup>
-<col style="width:18%"><col style="width:13%"><col style="width:20%"><col style="width:33%"><col style="width:12%"><col style="width:4%">
-</colgroup><thead><tr><th>참여유형</th><th>성명</th><th>근무일시</th><th>업무 내용</th><th>금액(원)</th><th>삭제</th></tr></thead>
+<div class="table-wrap"><table style="min-width:960px"><colgroup>
+<col style="width:11%"><col style="width:15%"><col style="width:12%"><col style="width:18%"><col style="width:28%"><col style="width:11%"><col style="width:5%">
+</colgroup><thead><tr><th>집행구분</th><th>참여유형</th><th>성명</th><th>근무일시</th><th>업무 내용</th><th>금액(원)</th><th>삭제</th></tr></thead>
 <tbody id="entries"></tbody></table></div>
 <div class="actions"><button type="button" id="addRow">+ 식대 기록 추가</button><button type="button" id="removeRow">마지막 기록 삭제</button><strong id="total">합계 0원</strong></div>
-<p class="muted">※ 기록은 최대 30건, 건별 금액은 1~30,000원입니다. 제출 전 실제 집행기준과 증빙을 별도로 확인하세요.</p>
+<p class="muted">※ 기록별로 식대/다과를 구분합니다. 최대 30건, 건별 금액 1~30,000원이며 실제 집행 기준은 담당자가 확인합니다.</p>
 </section>
-<section><h2>3. 신청서 제출</h2>
+<section><h2>3. 회의록 첨부</h2>
+<p class="muted">회의록 파일이 있으면 첨부하세요. PDF·HWP/HWPX·DOCX·PNG·JPG, 최대 3개, 파일당 5MB·합계 10MB입니다. 업로드된 파일은 담당교수 폴더에 저장되며 엑셀에 링크가 남습니다.</p>
+<label>회의록 파일 선택 (선택사항)<input id="meetingFiles" type="file" multiple accept=".pdf,.hwp,.hwpx,.docx,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"></label>
+</section>
+<section><h2>4. 신청서 제출</h2>
 <p class="muted">신청자는 제출만 하면 됩니다. 사업단에서 모든 신청 내용을 한 개의 구글시트로 취합하고 필요할 때 엑셀(.xlsx)로 내려받습니다.</p>
 <div class="actions"><button type="submit" class="primary" id="submit">사업단에 신청서 제출</button></div>
 <p id="status" role="status" aria-live="polite"></p></section>
@@ -76,12 +85,15 @@ const types=['참여교원','사업단소속교직원','학생TA'];
 function row(data={}){
  if($('entries').children.length>=30){show('최대 30건까지 입력할 수 있습니다.',true);return;}
  const tr=document.createElement('tr');
- for(const [field,kind,req] of [['type','select',true],['name','text',true],['when','datetime-local',true],['work','textarea',true],['amount','number',true]]){
+ for(const [field,kind,req] of [['expenseType','select',true],['type','select',true],['name','text',true],['when','datetime-local',true],['work','textarea',true],['amount','number',true]]){
  const td=document.createElement('td');
  const e=document.createElement(kind==='select'?'select':kind==='textarea'?'textarea':'input');
  if(e.tagName==='INPUT')e.type=kind;e.dataset.field=field;e.required=req;
- e.setAttribute('aria-label',{type:'참여유형',name:'성명',when:'근무일시',work:'업무내용',amount:'금액'}[field]);
- if(field==='type'){const blank=document.createElement('option');blank.value='';blank.textContent='선택';e.append(blank);for(const t of types){const o=document.createElement('option');o.textContent=t;o.value=t;e.append(o);}}
+ e.setAttribute('aria-label',{expenseType:'집행구분',type:'참여유형',name:'성명',when:'근무일시',work:'업무내용',amount:'금액'}[field]);
+ if(field==='type'||field==='expenseType'){
+ const blank=document.createElement('option');blank.value='';blank.textContent='선택';e.append(blank);
+ for(const t of (field==='type'?types:['식대','다과'])){const o=document.createElement('option');o.textContent=t;o.value=t;e.append(o);}
+}
  if(field==='name')e.maxLength=60;if(field==='work')e.maxLength=1000;
  if(field==='amount'){e.min='1';e.max='30000';e.step='1';e.addEventListener('input',recalc);}
  e.value=data[field]||'';td.append(e);tr.append(td);
@@ -92,7 +104,8 @@ function row(data={}){
  };td.append(remove);tr.append(td);$('entries').append(tr);recalc();
 }
 function rows(){return Array.from($('entries').children).map(tr=>Object.fromEntries(Array.from(tr.querySelectorAll('[data-field]')).map(e=>[e.dataset.field,e.value.trim()])));}
-function payload(){return{requestKey,category:$('category').value,course:$('course').value.trim(),applicant:$('applicant').value.trim(),date:$('date').value,rows:rows(),signature:signatureData};}
+function payload(){return{requestKey,category:$('category').value,course:$('course').value.trim(),applicant:$('applicant').value.trim(),date:$('date').value,
+professor:$('professor').value.trim(),meetingCategory:$('meetingCategory').value,rows:rows(),signature:signatureData};}
 // 서명 캔버스 입력 또는 이미지 파일 업로드: 문서 PDF는 생성하지 않습니다.
 const canvas=$('signatureCanvas'),ctx=canvas.getContext('2d');
 ctx.lineWidth=3.2;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#183b51';
@@ -125,6 +138,18 @@ function recalc(){
  const values=rows().map(r=>Number(r.amount)||0);$('total').textContent='합계 '+values.reduce((a,b)=>a+b,0).toLocaleString('ko-KR')+'원';
 }
 function show(message,error){status.textContent=message;status.className=error?'error':'ok';}
+function readMeetingFiles(){
+ const files=Array.from($('meetingFiles').files||[]);
+ if(files.length>3||files.reduce((a,f)=>a+f.size,0)>10*1024*1024||files.some(f=>f.size>5*1024*1024||!f.size))
+  return Promise.reject(Error('회의록은 3개 이하, 개당 5MB·합계 10MB 이하여야 합니다.'));
+ return Promise.all(files.map(f=>new Promise((resolve,reject)=>{
+  const filename=f.name;
+  if(!/\.(pdf|hwp|hwpx|docx|png|jpg|jpeg)$/i.test(filename))return reject(Error('회의록 파일은 PDF·HWP/HWPX·DOCX·PNG·JPG만 허용합니다.'));
+  const reader=new FileReader();reader.onerror=()=>reject(Error('회의록 파일을 읽지 못했습니다.'));
+  reader.onload=()=>resolve({name:filename,base64:String(reader.result).split(',')[1]||''});
+  reader.readAsDataURL(f);
+ })));
+}
 function validate(){
  if(!form.reportValidity())return false;
  const p=payload();
@@ -135,10 +160,13 @@ $('addRow').onclick=()=>row();
 $('removeRow').onclick=()=>{if($('entries').children.length>1){$('entries').lastElementChild.remove();recalc();}};
 
 function setBusy(value){busy=value;form.querySelectorAll('input,select,textarea,button').forEach(e=>e.disabled=value);}
-form.onsubmit=e=>{e.preventDefault();if(busy||receipt||!validate())return;
- const p=payload();if(!(typeof google!=='undefined'&&google.script&&google.script.run)){show('온라인 접수 서버와 연결되지 않았습니다. CSV 저장 기능을 사용하세요.',true);return;}
- setBusy(true);show('사업단에 접수 중입니다. 다시 제출하지 마세요.',false);
- google.script.run.withSuccessHandler(r=>{receipt=r;setBusy(false);form.hidden=true;$('receiptPanel').hidden=false;$('receipt').textContent='접수번호: '+r.receipt;status.textContent='';}).withFailureHandler(err=>{setBusy(false);show((err.message||String(err))+'\n접수번호 확인 전 동일 화면에서 재시도하세요.',true);}).submitMealData(p);
+form.onsubmit=async e=>{e.preventDefault();if(busy||receipt||!validate())return;
+ if(!(typeof google!=='undefined'&&google.script&&google.script.run)){show('온라인 접수 서버가 아직 연결되지 않았습니다. 사업단 담당자에게 문의하세요.',true);return;}
+ setBusy(true);show('회의록 첨부 확인 및 접수 중입니다.',false);
+ try {
+  const p=payload();p.meetingFiles=await readMeetingFiles();
+  google.script.run.withSuccessHandler(r=>{receipt=r;setBusy(false);form.hidden=true;$('receiptPanel').hidden=false;$('receipt').textContent='접수번호: '+r.receipt;status.textContent='';}).withFailureHandler(err=>{setBusy(false);show((err.message||String(err))+'\n접수번호 확인 전 동일 화면에서 재시도하세요.',true);}).submitMealData(p);
+ }catch(err){setBusy(false);show(err.message||String(err),true);}
 };
 $('restart').onclick=()=>location.reload();
 $('date').value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
