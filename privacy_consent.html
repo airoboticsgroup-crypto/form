@@ -104,7 +104,7 @@ h1{font-size:23px;letter-spacing:-.045em;text-align:center;margin:18px 0 18px;co
  .date-line{margin-top:21px}
  .recipient{margin-top:13px}
 }
-/* 사업단 공식 공통 로고를 원본 비율(150 x 14 mm) 그대로 표시 */
+/* 공통 HWPX 헤더: 본문과 동일한 150mm 시작선 */
 .official-header-image{display:block;width:150mm;max-width:100%;height:14mm;object-fit:contain;object-position:left center;margin:0 0 3mm}
 /* 양식 15: A4 한 페이지 활용 및 원본 본문 약 10pt */
 .paper{display:flex;flex-direction:column}
@@ -130,6 +130,38 @@ h1{font-size:23px;letter-spacing:-.045em;text-align:center;margin:18px 0 18px;co
  .recipient{font-size:15px}
  .honeypot{display:none!important}
  /* 원본 사업단 양식에 없는 확인란·관리 문구는 인쇄본에서 제외합니다. */
+ .section-label,.decisions,.ack{display:none!important}
+}
+/* 양식 15 PDF 인쇄: 로고·제목·표·본문의 공통 150mm 기준 / A4 한 장 */
+@media print {
+ @page{size:A4 portrait;margin:0}
+ html,body{width:210mm;min-width:210mm;height:297mm;margin:0}
+ .paper{
+  width:210mm!important;height:297mm!important;min-height:297mm!important;
+  box-sizing:border-box;margin:0!important;padding:24mm 30mm 12mm!important;
+  border:0!important;box-shadow:none!important;border-radius:0!important;
+  overflow:visible!important;
+ }
+ .official-header-image{width:150mm!important;height:14mm!important;margin:0 0 2mm!important;max-width:none!important;object-fit:contain}
+ .document-top{width:150mm;border:0;padding:0;margin:0 0 2mm}
+ .document-top .form-number{font-size:8.8pt;color:#111}
+ h1{font-size:16pt;letter-spacing:0;margin:4mm 0 6mm;color:#111}
+ .identity{
+  width:150mm!important;grid-template-columns:88fr 55fr 58fr 94fr 130fr!important;
+  margin-bottom:6mm!important;border:0.24mm solid #38434c!important;
+ }
+ .field{border-right:0.24mm solid #38434c!important}
+ .field label,.field .field-title{font-size:9pt!important;padding:1.5mm 0.5mm!important;background:#fff!important;border-bottom:0.24mm solid #38434c!important;color:#111}
+ .field .print-value{font-size:9.5pt!important;min-height:13mm!important;padding:1mm!important}
+ .signature-pad{height:13mm!important;padding:1mm}
+ .signature-pad img{display:block!important;width:100%;height:11mm!important;object-fit:contain}
+ .clause{font-size:9.7pt!important;line-height:1.52!important;margin:0 0 2.2mm!important;color:#111!important}
+ .clause p{margin:0 0 1mm}
+ .subclause{padding-left:2.5mm}
+ .subclause.indent{padding-left:5mm}
+ .paper form{display:flex;flex-direction:column;flex:1;min-height:0}
+ .paper .date-line{margin-top:auto!important;font-size:11pt!important}
+ .paper .recipient{margin-top:4mm!important;margin-bottom:1mm!important;font-size:11pt!important;color:#111}
  .section-label,.decisions,.ack{display:none!important}
 }
 </style>
