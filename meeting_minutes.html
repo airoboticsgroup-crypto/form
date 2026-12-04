@@ -161,11 +161,11 @@ tr.attendee-row{height:34px}
    <button type="button" id="loadDraftBtn">불러오기</button>
    <button type="button" id="resetBtn">다시 작성</button>
    <button type="button" class="primary" id="printBtn">서명 PDF 저장 · 인쇄</button>
-   <button type="button" id="submitBtn" title="서명 PDF 파일을 메일에 첨부하여 사업단에 제출합니다">사업단 제출</button>
+   <button type="button" id="submitBtn" disabled aria-disabled="true" title="사업단 접수 서버가 아직 연결되지 않았습니다">사업단 제출 (접수 연동 전)</button>
   </div>
  </div>
 </header>
-<div class="test-note" role="note">임시저장은 이 브라우저에만 보관됩니다. 작성자 서명 후 PDF를 저장하고, 사업단 제출 버튼에서 메일에 PDF를 직접 첨부하여 전송하세요. 자동 제출되지 않습니다.</div>
+<div class="test-note" role="note">임시저장은 이 브라우저에만 보관됩니다. 작성자 서명과 PDF 저장은 가능하지만, 사업단 제출은 아직 접수 서버 연동 전입니다. 실제 제출은 되지 않습니다.</div>
 <main class="wrap">
  <article class="sheet" aria-label="첨부 양식 14 회의록">
   <div class="form-number">첨부 · 양식 14.</div>
@@ -394,17 +394,8 @@ tr.attendee-row{height:34px}
  $("printBtn").addEventListener("click",()=>{
   if(!validateSigned())return;
   syncPrint();
-  report("인쇄 창에서 'PDF로 저장'을 선택하세요. 저장 후 사업단 제출 버튼으로 메일을 작성하고 PDF를 직접 첨부해야 합니다.");
+  report("인쇄 창에서 'PDF로 저장'을 선택하세요. 사업단 제출은 접수 서버 연결 및 검증 전에는 진행되지 않습니다.");
   window.print();
- });
- $("submitBtn").addEventListener("click",()=>{
-  if(!validateSigned())return;
-  if(!confirm("서명된 회의록 PDF를 이미 저장했습니까? 메일 작성창이 열리며 PDF는 자동 첨부되지 않습니다. 직접 첨부하여 발송해야 제출됩니다."))return;
-  const writer=$("writerName").value.trim(),date=$("meetingAt").value.slice(0,10),cat=choice("meetingCategory","categoryOther");
-  const subject="[양식14 회의록 제출] "+writer+" "+date;
-  const body="양식 14 회의록을 제출합니다.\n\n작성자: "+writer+"\n회의일시: "+$("meetingAt").value.replace("T"," ")+"\n구분: "+cat+"\n\n서명된 회의록 PDF 파일을 직접 첨부하여 발송하세요.\n영수증은 기존 공개 영수증 폴더에 별도로 제출합니다.\n※ 회의록 PDF는 공개 영수증 폴더에 업로드하지 마세요.";
-  report("메일 작성창을 엽니다. PDF를 직접 첨부하고 발송하기 전까지 사업단 제출은 완료되지 않습니다.");
-  window.location.href="mailto:ai.robot.kw@gmail.com?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
  });
  $("resetBtn").addEventListener("click",()=>{
   if(!confirm("작성한 회의록 내용을 모두 지울까요?"))return;
