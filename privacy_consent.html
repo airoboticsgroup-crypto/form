@@ -114,7 +114,7 @@ h1{font-size:23px;letter-spacing:-.045em;text-align:center;margin:18px 0 18px;co
  .paper{height:297mm;min-height:297mm;max-height:none;overflow:visible;padding:12mm 13mm 12mm}
  .paper form{flex:1}
  .paper .date-line{margin-top:auto}
- .clause{font-size:13.333px;line-height:1.55;margin-bottom:9px}
+ .clause{font-size:12.4px;line-height:1.48;margin-bottom:7px}
  .subclause{padding-left:14px}
  .subclause.indent{padding-left:19px}
  .field label,.field .field-title{font-size:12.67px}
@@ -126,6 +126,8 @@ h1{font-size:23px;letter-spacing:-.045em;text-align:center;margin:18px 0 18px;co
  .date-line{font-size:15px}
  .recipient{font-size:15px}
  .honeypot{display:none!important}
+ /* 원본 사업단 양식에 없는 확인란·관리 문구는 인쇄본에서 제외합니다. */
+ .section-label,.decisions,.ack{display:none!important}
 }
 </style>
 </head>
@@ -162,8 +164,8 @@ h1{font-size:23px;letter-spacing:-.045em;text-align:center;margin:18px 0 18px;co
    <div class="signature-help no-print"><span>서명란에 마우스 또는 손가락으로 직접 서명하세요.</span><button id="clearSignature" type="button">서명 지우기</button></div>
    <div class="section-label">개인정보 수집·이용 및 제공에 관한 사항</div>
    <div class="clause">
-    <p><strong>1.</strong> 본인은 광운대학교 산학협력단이 첨단산업특성화대학재정지원사업(로봇)과 관련하여 다음 각 호의 정보를 수집·이용하는 것에 동의합니다.</p>
-    <div class="subclause"><strong>가. 수집·이용 목적</strong></div>
+    <p><strong>1.</strong> 본인은 광운대학교 산학협력단이 첨단산업특성화대학재정지원사업(로봇)과 관련하여 다음 각호의 정보를 수집·이용하는 것에 동의합니다.</p>
+    <div class="subclause"><strong>가. 수집·이용목적</strong></div>
     <div class="subclause indent">① 참여 제한 기간에 있는지를 비롯하여 채무불이행 정보 등 신용 조회, 기타 사전 지원제외 대상 여부의 확인</div>
     <div class="subclause indent">② 과제 선정, 보고서 제출, 기술료 납부 등 과제의 선정·평가 및 관리</div>
     <div class="subclause indent">③ 총괄책임자와 참여연구원의 사업비 사용 및 기술개발과제 수행의 적법·적정성 평가를 위한 관리</div>
@@ -171,9 +173,9 @@ h1{font-size:23px;letter-spacing:-.045em;text-align:center;margin:18px 0 18px;co
     <div class="subclause"><strong>나. 수집하는 개인정보의 항목</strong></div>
     <div class="subclause indent">이름, 주민등록번호 또는 여권번호, 직장 주소 또는 자택 주소, 소속, 경력(기간, 직위 등), 사업비 지출을 위한 신용카드 및 금융거래 내역, 채무불이행 정보 등 재무 건전성 여부를 확인하기 위한 신용정보 등</div>
    </div>
-   <div class="clause"><p><strong>2.</strong> 본인은 광운대학교 산학협력단이 본인의 개인정보를 동의서가 작성된 때로부터 제1항의 사용 목적이 종료되는 때(참여 제한의 경우는 5년)까지 보유하는 데 동의합니다.</p></div>
-   <div class="clause"><p><strong>3.</strong> 본인은 제1항의 정보를 비롯하여 과제 수행과정에서 추가로 제공되는 참여 제한 정보 등을 과학기술기본법, 산업기술혁신 촉진법 등 관련 법령 및 국가연구개발사업 관련 규정에 따라 각 중앙행정기관의 장이나 관계기관에 제공하는 것에 동의합니다.</p></div>
-   <div class="clause"><p><strong>4.</strong> 본인은 상기 개인정보의 수집에 대하여 거부할 권리가 있으며, 동의를 거부하면 연구원 명단에서 제외되거나 과제 심사과정에서 불리한 평가를 받을 수 있다는 사실을 인지한 상태에서 작성한 것임을 확인합니다.</p></div>
+   <div class="clause"><p><strong>2.</strong> 본인은 광운대학교 산학협력단이 본인의 개인정보를 동의서가 작성된 때로부터 1항의 사용 목적이 종료되는 때(참여 제한의 경우는 5년)까지 보유하는 데 동의합니다.</p></div>
+   <div class="clause"><p><strong>3.</strong> 본인은 제1항의 정보를 비롯하여 과제 수행과정에서 추가로 제공되는 참여 제한 정보 등을 과학기술기본법, 산업기술혁신 촉진법 등 관련 법령 및 국가연구개발사업 관련 규정에 따라 각 중앙행정기관의 장이나 관계기관에 제공하는 것을 동의합니다.</p></div>
+   <div class="clause"><p><strong>4.</strong> 본인은 상기 개인정보의 수집에 대하여 거부할 권리를 보유하고 있으며, 동의를 거부하면 연구원 명단에서 제외되거나 과제 심사과정에서 불리한 평가를 받을 수 있다는 사실을 인지한 상태에서 작성한 것임을 확인합니다.</p></div>
    <div class="decisions">
     <div class="decision"><strong>개인정보 수집·이용에 동의하십니까?</strong><div class="options">
      <label><input type="radio" name="collectConsent" value="동의함" required> 동의합니다</label>
