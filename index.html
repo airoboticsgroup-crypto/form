@@ -39,7 +39,7 @@ header{padding:16px 0 18px}main{padding-top:22px!important;padding-bottom:22px!i
 .unified-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 20px}.unified-row h2{margin:0;font-size:17px;white-space:nowrap}.unified-row p{margin:0;flex:1;min-width:240px;font-size:13px}.unified-row .open{margin:0;white-space:nowrap}.admin-panel h2{font-size:18px}.admin-panel>p{margin:0 0 12px}
 .admin-panel .form-list .open{margin:0}.admin-panel .form-list td{padding:7px 14px}.unified-row p{line-height:1.4}
 .admin-panel .form-list th:nth-child(3){padding-left:24px}.admin-panel .form-list td:nth-child(3) .all-muted{display:inline-block;padding-left:10px;line-height:1.4}.admin-panel .form-list td:nth-child(3) .open{margin-left:0}.unified-row{align-items:center;padding:14px}.unified-row h2,.unified-row p{line-height:1.4}.unified-row p{align-self:center}.admin-panel{padding:14px}
-.admin-table{table-layout:fixed;min-width:650px}.admin-table .col-a{width:90px}.admin-table .col-c{width:300px}.admin-action-links{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:6px}.admin-action-links .open{margin:0!important;white-space:normal;text-align:center;line-height:1.35}.unified-box{padding:0 14px!important;overflow-x:auto}.unified-box .form-list{border-collapse:collapse}.unified-box td{border-bottom:0!important;padding:14px!important}.unified-box strong{font-size:17px;margin-right:16px}.unified-desc{font-size:13px;color:var(--muted)}.unified-box td .open{margin:0!important}
+.admin-table{table-layout:fixed;min-width:650px}.admin-table .col-a{width:90px}.admin-table .col-c{width:300px}.admin-action-links{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:6px}.admin-table .form12-admin-links{flex-wrap:nowrap;gap:8px}.admin-table .form12-admin-links .open{white-space:nowrap;flex:0 0 auto}.admin-action-links .open{margin:0!important;white-space:normal;text-align:center;line-height:1.35}.unified-box{padding:0 14px!important;overflow-x:auto}.unified-box .form-list{border-collapse:collapse}.unified-box td{border-bottom:0!important;padding:14px!important}.unified-box strong{font-size:17px;margin-right:16px}.unified-desc{font-size:13px;color:var(--muted)}.unified-box td .open{margin:0!important}
 </style>
 </head>
 <body><header><div class="wrap"><h1>로봇특성화대학사업단 서식자동화시스템</h1><p>사용자별 서식을 확인하거나 전체 서식 목록에서 검색하세요.</p></div></header><main class="wrap">
@@ -78,17 +78,17 @@ function renderForms(){
     '양식 10':{url:'https://script.google.com/macros/s/AKfycbyNs-WTyILJzHrxP9KC-2bmnSDuMzVzoKTZjzSAXF9oggfn9aUuG0rw_7sMSlyzRze4vA/exec',label:'재료비 관리자'},
     '양식 11':{url:'https://docs.google.com/spreadsheets/d/1XXwzMSW5vfF1Hm9ZZK9PO5r036eNJl_ATG-RDVi8ehk/edit',label:'야간 및 휴일 식대관리'},
     '양식 12':[
-      {url:'https://docs.google.com/spreadsheets/d/1ZzjrFBRrNfZ4YyUcC4Az67JfPaTZAsYSphKmILAKnso/edit',label:'행사 개최 신청서 접수관리'},
-      {url:'https://drive.google.com/drive/folders/1-51dAhiQm658G9YCcdf5yQR2mUXZa061',label:'양식 12 신청서 폴더'},
-      {url:'https://drive.google.com/drive/folders/1LMV-JRzsPlVqwR3fMZW2xjmJHmevSs_r',label:'양식 13 결과보고서 폴더'}
+      {url:'https://docs.google.com/spreadsheets/d/1ZzjrFBRrNfZ4YyUcC4Az67JfPaTZAsYSphKmILAKnso/edit',label:'신청서 접수'},
+      {url:'https://drive.google.com/drive/folders/1-51dAhiQm658G9YCcdf5yQR2mUXZa061',label:'PDF 폴더'}
     ],
+    '양식 13':{url:'https://drive.google.com/drive/folders/1LMV-JRzsPlVqwR3fMZW2xjmJHmevSs_r',label:'결과보고서 폴더'},
     '양식 14':{url:'https://docs.google.com/spreadsheets/d/1uvReFrRGwa0f9_Uw4uJG1G9w8RpwM9xCZB6oPQC41NA/edit',label:'회의록 관리 (교과·비교과·기타 / 식대·다과)'},
     '양식 15':{url:'https://drive.google.com/drive/folders/1qxfFfaTwqEJBSN75PcotlcnUfiex7VnD',label:'개인정보 이용 동의서 관리 폴더'}
   };
   for(const r of formRows.filter(x=>/^양식 [0-9]+$/.test(x.number))){
    const tr=el('tr'),entry=links[r.number],cell=el('td');
    tr.append(el('td','',r.number),el('td','',r.name));
-   if(entry){const options=Array.isArray(entry)?entry:[entry];const actions=el('div','admin-action-links');for(const opt of options){const link=el('a','open',opt.label);link.href=opt.url;link.target='_blank';link.rel='noopener noreferrer';actions.append(link);}cell.append(actions);}
+   if(entry){const options=Array.isArray(entry)?entry:[entry];const actions=el('div','admin-action-links'+(r.number==='양식 12'?' form12-admin-links':''));for(const opt of options){const link=el('a','open',opt.label);link.href=opt.url;link.target='_blank';link.rel='noopener noreferrer';actions.append(link);}cell.append(actions);}
    else if(['양식 5','양식 6','양식 7'].includes(r.number))cell.append(el('span','all-muted','기존 사업단 서식'));
    else cell.append(el('span','all-muted','관리자 링크 준비 중'));
    tr.append(cell);body.append(tr);
