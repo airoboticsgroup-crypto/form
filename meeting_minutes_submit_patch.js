@@ -53,7 +53,7 @@
 
   const note = document.querySelector('.test-note');
   if (note) note.textContent = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(F14_WEB_APP_URL)
-    ? '작성자 서명 후 「사업단 제출」을 누르면 PDF가 사업단 Drive에 저장됩니다. 영수증은 별도 폴더에 제출하세요.'
+    ? '작성자 서명 후 하단의 「저장 및 제출」을 누르면 회의록 PDF가 사업단 Drive에 자동 저장됩니다. 영수증은 별도 폴더에 제출하세요.'
     : '사업단 PDF 자동접수 서버는 아직 연결 전입니다. 기존 PDF 저장·인쇄 기능은 사용할 수 있습니다.';
 
   // 기존 임시저장 및 불러오기 기능은 유지하면서 추가한 2개 입력값도 복원.
@@ -83,7 +83,7 @@
   document.body.appendChild(iframe);
 
   const configured = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(F14_WEB_APP_URL);
-  btn.textContent = configured ? '사업단 제출 · PDF 자동저장' : '사업단 제출 (서버 연결 필요)';
+  btn.textContent = configured ? '저장 및 제출' : '저장 및 제출 (서버 연결 필요)';
   btn.title = configured ? '서명 PDF를 사업단 Drive에 저장합니다.' : '새로 배포한 양식14 웹앱 URL을 스크립트에 입력하세요.';
   btn.disabled = !configured;
   btn.setAttribute('aria-disabled', String(!configured));
@@ -194,7 +194,7 @@
     inFlight=false;
     if (msg.success) {
       completed=true;
-      btn.textContent='사업단 제출 완료';
+      btn.textContent='저장 및 제출 완료';
       btn.disabled=true;
       report('접수 완료 · 접수번호 '+msg.receipt+' · PDF가 사업단 Drive에 보관되었습니다.');
     } else {
