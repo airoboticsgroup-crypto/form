@@ -48,6 +48,13 @@ canvas{width:100%;height:66px;touch-action:none;background:white}
 .official-paper .print-field{display:none}
 .official-paper .official-table .official-period{font-size:7.9pt;line-height:1.2;word-break:keep-all}
 @media print{.official-paper .print-field{display:inline!important}.official-paper .on-screen-field{display:none!important}}
+/* Form 12 only: center the writing canvas exactly over the official (인) stamp slot. */
+.official-paper .official-applicant .f12-stamp-slot{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 25mm;width:25mm;height:13mm;vertical-align:middle}
+.official-paper .official-applicant .f12-stamp-slot .f12-in-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#111;font-size:10pt;z-index:0}
+.official-paper .official-applicant .f12-stamp-slot .sigbox{position:absolute;inset:0;width:100%!important;height:100%!important;margin:0!important;padding:0!important;box-sizing:border-box;background:transparent!important;z-index:1}
+.official-paper .official-applicant .f12-stamp-slot canvas{position:relative;width:100%;height:100%;background:transparent!important;z-index:2}
+.official-paper .official-applicant .f12-stamp-slot .signature-guide{display:none!important}
+@media print{.official-paper .official-applicant .f12-stamp-slot .sigbox{border:0!important;background:transparent!important}}
 </style>
 </head>
 <body>
@@ -72,7 +79,7 @@ canvas{width:100%;height:66px;touch-action:none;background:white}
 </table>
 <p class="official-declare">위와 같이 신청하오니 승인하여 주시기 바랍니다.</p>
 <div class="official-date"><input class="on-screen-field" id="requestDate" type="date" aria-label="신청일"><span class="print-field" id="printRequestDate"></span></div>
-<div class="official-applicant"><span>로봇특성화대학사업단 참여교직원:</span><input id="applicant" type="text" maxlength="100" aria-label="신청자 이름"><span>(인)</span><div class="sigbox" data-signed="false"><canvas id="signature" width="408" height="132" aria-label="신청자 서명 입력칸"></canvas><span class="signature-guide" aria-hidden="true">여기에 서명하세요</span></div></div>
+<div class="official-applicant"><span>로봇특성화대학사업단 참여교직원:</span><input id="applicant" type="text" maxlength="100" aria-label="신청자 이름"><span class="f12-stamp-slot" title="(인) 위치에 자필서명"><span class="f12-in-text">(인)</span><div class="sigbox" data-signed="false"><canvas id="signature" width="408" height="132" aria-label="(인) 위치에 신청자 서명"></canvas><span class="signature-guide" aria-hidden="true">여기에 서명하세요</span></div></span></div>
 <div class="sign-tools"><button type="button" id="clearSign">서명 지우기</button></div>
 <div class="official-approval"><span>위의 내용을 승인합니다.</span><span class="approval-name">로봇특성화대학사업단장 최용훈 (인) <span class="draft">사업단 승인 전</span></span></div>
 </main>
@@ -140,7 +147,11 @@ F12_submitBtn.addEventListener('click',()=>{
  const d=data();
  // PDF에서 투명 배경이 검게 표시되지 않도록 흰색 배경에 서명을 합성합니다.
  const white=document.createElement('canvas');white.width=canvas.width;white.height=canvas.height;
- const wc=white.getContext('2d');wc.fillStyle='#ffffff';wc.fillRect(0,0,white.width,white.height);wc.drawImage(canvas,0,0);
+ const wc=white.getContext('2d');wc.fillStyle='#ffffff';wc.fillRect(0,0,white.width,white.height);
+// Keep the official (인) label visible beneath the applicant handwriting in generated PDF.
+wc.fillStyle='#263442';wc.font='56px "Malgun Gothic",sans-serif';wc.textAlign='center';wc.textBaseline='middle';
+wc.fillText('(인)',white.width/2,white.height/2);
+wc.drawImage(canvas,0,0);
  d.signature=white.toDataURL('image/png');
  const hash=JSON.stringify(d);
  if(hash!==F12_lastPayloadHash||!F12_pendingReceipt){
