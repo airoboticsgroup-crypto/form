@@ -51,20 +51,14 @@
   }
   addInputRow('expenseType', '지출구분', expense);
 
-  const receipt = document.createElement('input');
-  receipt.type = 'url';
-  receipt.maxLength = 400;
-  receipt.placeholder = '영수증을 업로드한 경우 해당 파일의 Drive 링크 (선택)';
-  addInputRow('receiptLink', '영수증 파일 링크', receipt);
-
   const note = document.querySelector('.test-note');
   if (note) note.textContent = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(F14_WEB_APP_URL)
     ? '작성자 서명 후 「사업단 제출」을 누르면 PDF가 사업단 Drive에 저장됩니다. 영수증은 별도 폴더에 제출하세요.'
     : '사업단 PDF 자동접수 서버는 아직 연결 전입니다. 기존 PDF 저장·인쇄 기능은 사용할 수 있습니다.';
 
-  // 기존 임시저장 및 불러오기 기능은 유지하면서 추가한 3개 입력값도 복원.
+  // 기존 임시저장 및 불러오기 기능은 유지하면서 추가한 2개 입력값도 복원.
   const extraDraftKey = 'airobotics.form14.minutes.extra.v1';
-  const extraIds = ['professorName','expenseType','receiptLink'];
+  const extraIds = ['professorName','expenseType'];
   const saveExtras = () => {
     const data = Object.fromEntries(extraIds.map(id => [id, $(id).value]));
     try { localStorage.setItem(extraDraftKey, JSON.stringify(data)); } catch(err) {}
@@ -132,7 +126,6 @@
     if (!form.reportValidity()) return report('필수 입력란을 확인하세요.',true),false;
     if (text('meetingFee')!=='' && (!/^\d+$/.test(text('meetingFee')) || Number(text('meetingFee'))>1000000000)) return report('회의비 금액을 확인하세요.',true),false;
     if (Number(text('meetingFee')||0)>0&&!text('expenseType')) return report('지출구분(식대/다과)을 선택하세요.',true),false;
-    if (text('receiptLink')&&!/^https:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=)/.test(text('receiptLink'))) return report('영수증 파일의 Google Drive 링크를 입력하세요.',true),false;
     if (!collectAttendees().length) return report('회의 참석자를 한 명 이상 입력하세요.',true),false;
     if (!text('writerName')) return report('작성자 성명을 입력하세요.',true),false;
     if ($('writerSignBox').dataset.signed!=='true') return report('작성자 서명을 입력하세요.',true),false;
@@ -167,7 +160,7 @@
       meetingAt:text('meetingAt'), meetingFee:text('meetingFee'),
       meetingLocation:text('meetingLocation'), meetingPurpose:text('meetingPurpose'),
       meetingContent:text('meetingContent'), attendeesJson:JSON.stringify(collectAttendees()),
-      writerName:text('writerName'), receiptLink:text('receiptLink'),
+      writerName:text('writerName'), receiptLink:'',
       signatureData:$('writerSignature').toDataURL('image/png')
     };
     const post=document.createElement('form');
