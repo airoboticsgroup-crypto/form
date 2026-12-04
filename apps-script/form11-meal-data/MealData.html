@@ -59,9 +59,9 @@ td textarea{min-height:58px}td .remove{padding:5px}
 <div class="actions"><button type="button" id="addRow">+ 식대 기록 추가</button><button type="button" id="removeRow">마지막 기록 삭제</button><strong id="total">합계 0원</strong></div>
 <p class="muted">※ 기록은 최대 30건, 건별 금액은 1~30,000원입니다. 제출 전 실제 집행기준과 증빙을 별도로 확인하세요.</p>
 </section>
-<section><h2>3. 데이터 저장 및 접수</h2>
-<p class="muted">신청서 전체 데이터는 온라인 접수 후 사업단의 단일 구글시트에 취합됩니다. 엑셀(.xlsx)로 내려받을 수 있으며 간단통계 탭은 자동 계산됩니다. 오프라인 CSV에는 텍스트 입력값과 서명 등록 여부만 저장되며 서명 이미지는 별도 관리합니다.</p>
-<div class="actions"><button type="button" id="download">입력 데이터 엑셀용 CSV 저장</button><button type="submit" class="primary" id="submit">사업단에 데이터 접수</button></div>
+<section><h2>3. 신청서 제출</h2>
+<p class="muted">신청자는 제출만 하면 됩니다. 사업단에서 모든 신청 내용을 한 개의 구글시트로 취합하고 필요할 때 엑셀(.xlsx)로 내려받습니다.</p>
+<div class="actions"><button type="submit" class="primary" id="submit">사업단에 신청서 제출</button></div>
 <p id="status" role="status" aria-live="polite"></p></section>
 </form>
 <section id="receiptPanel" hidden><h2>데이터 접수 완료</h2><p class="receipt" id="receipt"></p>
@@ -131,18 +131,9 @@ function validate(){
  if(p.rows.some((r,i)=>!Number.isSafeInteger(Number(r.amount))||Number(r.amount)<1||Number(r.amount)>30000)){show('사용금액은 1~30,000원 사이의 정수로 입력하세요.',true);return false;}
  return true;
 }
-function csv(){
- const p=payload();const headers=['사업명','과제책임자','구분','교과목명 또는 비교과프로그램명','신청일','신청자 성명','신청자 서명 등록 여부','참여 유형','성명','근무일시','업무 내용','사용금액(원)','신청서 행번호'];
- const safe=v=>{let t=String(v??'');if(/^[=+@-]/.test(t)||/^[\t\r]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';};
- const data=[headers,...p.rows.map((r,i)=>['로봇특성화대학사업단','사업단장 최용훈',p.category,p.course,p.date,p.applicant,p.signature?'등록':'미등록',r.type,r.name,r.when.replace('T',' '),r.work,r.amount,i+1])];
- const text='\ufeff'+data.map(x=>x.map(safe).join(',')).join('\r\n');
- const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));
- const link=document.createElement('a');link.href=url;link.download='야간휴일식대_신청서전체취합_'+(p.date||'작성내용')+'.csv';link.click();
- setTimeout(()=>URL.revokeObjectURL(url),3000);
-}
 $('addRow').onclick=()=>row();
 $('removeRow').onclick=()=>{if($('entries').children.length>1){$('entries').lastElementChild.remove();recalc();}};
-$('download').onclick=()=>{if(validate()){csv();show('CSV 저장 완료. 사업단 온라인 접수는 별도입니다.',false);}};
+
 function setBusy(value){busy=value;form.querySelectorAll('input,select,textarea,button').forEach(e=>e.disabled=value);}
 form.onsubmit=e=>{e.preventDefault();if(busy||receipt||!validate())return;
  const p=payload();if(!(typeof google!=='undefined'&&google.script&&google.script.run)){show('온라인 접수 서버와 연결되지 않았습니다. CSV 저장 기능을 사용하세요.',true);return;}
