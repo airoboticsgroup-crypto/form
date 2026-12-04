@@ -149,22 +149,28 @@ tr.attendee-row{height:34px}
  .signature-box canvas{display:block!important;background:transparent!important}
 }
 
+/* 화면 상단은 목록으로, 하단은 저장 및 제출만 표시 */
+.submit-actions{display:flex;justify-content:flex-end;margin-top:20px;padding-top:14px;border-top:1px solid #d0dfd6}
+.submit-actions button.primary{min-height:42px;min-width:155px;padding:10px 22px;border:1px solid #176248;border-radius:6px;background:#176248;color:#fff;font-size:13px;font-weight:700}
+.submit-actions button.primary:disabled{opacity:.5;cursor:not-allowed}
+.status.submit-status{color:#275b40;min-height:20px;margin-top:9px;text-align:right;font-size:12px;line-height:1.6}
+.status.submit-status.error{color:#ae3a32}
+@media(max-width:720px){.submit-actions button.primary{width:100%}.status.submit-status{text-align:left}}
 </style>
 </head>
 <body>
 <header class="bar">
  <div class="bar-inner">
-  <div><strong>양식 14 · 회의록</strong><div class="status" id="status" aria-live="polite"></div></div>
-  <div class="actions">
-   <a href="./index.html">서식 목록으로 돌아가기</a>
-   <button type="button" id="saveDraftBtn">임시저장</button>
-   <button type="button" id="loadDraftBtn">불러오기</button>
-   <button type="button" id="resetBtn">다시 작성</button>
-   <button type="button" class="primary" id="printBtn">서명 PDF 저장 · 인쇄</button>
-   <button type="button" id="submitBtn" disabled aria-disabled="true" title="사업단 접수 서버가 아직 연결되지 않았습니다">사업단 제출 (접수 연동 전)</button>
-  </div>
+  <strong>양식 14 · 회의록</strong>
+  <div class="actions"><a href="./index.html">서식 목록으로 돌아가기</a></div>
  </div>
 </header>
+<div hidden aria-hidden="true">
+ <button type="button" id="saveDraftBtn">임시저장</button>
+ <button type="button" id="loadDraftBtn">불러오기</button>
+ <button type="button" id="resetBtn">다시 작성</button>
+ <button type="button" id="printBtn">서명 PDF 저장 · 인쇄</button>
+</div>
 <div class="test-note" role="note">임시저장은 이 브라우저에만 보관됩니다. 작성자 서명과 PDF 저장은 가능하지만, 사업단 제출은 아직 접수 서버 연동 전입니다. 실제 제출은 되지 않습니다.</div>
 <main class="wrap">
  <article class="sheet" aria-label="첨부 양식 14 회의록">
@@ -252,6 +258,10 @@ tr.attendee-row{height:34px}
    <p class="hint">※ 세부내역 영수증 첨부 매장 : 편의점, 카페, 결재대행 및 결재솔루션, 운영법인명, 백화점, 쇼핑몰</p>
    <div class="receipt-link" aria-label="영수증 첨부 안내"><strong>영수증 첨부 폴더 안내</strong><span>회의비 영수증과 관련 세부내역 증빙은 아래 Drive 폴더에 첨부하세요.</span><a href="https://drive.google.com/drive/folders/1DoEfIS6IbL0UVxJoGUHta8tdcI4-yx3H" target="_blank" rel="noopener noreferrer">영수증 첨부 Drive 폴더 열기</a><span class="receipt-url print-only">https://drive.google.com/drive/folders/1DoEfIS6IbL0UVxJoGUHta8tdcI4-yx3H</span><small>파일 업로드에는 해당 Drive 폴더의 접근 권한이 필요합니다.</small></div>
   </form>
+  <div class="submit-actions no-print">
+   <button type="button" class="primary" id="submitBtn" disabled aria-disabled="true" title="사업단 접수 서버 연결 확인 중">저장 및 제출</button>
+  </div>
+  <div id="status" class="status submit-status no-print" role="status" aria-live="polite"></div>
  </article>
 </main>
 <script>
