@@ -39,7 +39,7 @@ canvas{width:100%;height:66px;touch-action:none;background:white}
 </head>
 <body>
 <header class="top"><strong>양식 12 · 행사 개최 신청서</strong><div class="actions"><a class="act" href="./index.html">서식 목록</a><a class="act" href="./form13_event_report.html">양식 13 결과보고서</a><button type="button" id="save">임시저장</button><button type="button" id="print" class="primary">검토용 PDF 저장</button></div></header>
-<p class="note"><b>개발검증 화면.</b> 임시저장은 현재 브라우저에서만 가능합니다. 사업단 공용 접수·사업단장 승인 서명은 아직 연동되지 않았으며 인쇄물은 <b>승인 전 검토본</b>입니다.</p>
+<p class="note"><b>개발검증 화면.</b> 작성 중에도 임시저장이 가능하며 서명도 현재 브라우저에만 보관됩니다. 사업단 공용 접수·사업단장 승인 서명은 아직 연동되지 않았으며 인쇄물은 <b>승인 전 검토본</b>입니다.</p>
 <main class="paper" id="paper">
 <div class="formnum">첨부 · 양식 12.</div>
 <h1>(사업단 주관) 행사 개최 신청서</h1>
@@ -79,20 +79,20 @@ function total(){
  let sum=0;for(const r of rows()){if(r.amount)sum+=Math.max(0,Math.trunc(Number(r.amount)||0));}
  $('total').textContent=sum.toLocaleString('ko-KR');return sum;
 }
-function data(){return {eventName:$('eventName').value.trim(),startAt:$('startAt').value,endAt:$('endAt').value,venue:$('venue').value.trim(),details:$('details').value.trim(),requestDate:$('requestDate').value,applicant:$('applicant').value.trim(),budget:rows(),total:total()};}
-function load(d){for(const name of ['eventName','startAt','endAt','venue','details','requestDate','applicant'])$(name).value=d[name]||'';rowContainer.replaceChildren();for(const row of d.budget||[])addRow(row);if(!rowContainer.children.length)for(let i=0;i<4;i++)addRow();total();}
+function data(){return {eventName:$('eventName').value.trim(),startAt:$('startAt').value,endAt:$('endAt').value,venue:$('venue').value.trim(),details:$('details').value.trim(),requestDate:$('requestDate').value,applicant:$('applicant').value.trim(),budget:rows(),total:total(),signature:drawn?canvas.toDataURL('image/png'):''};}
+function load(d){for(const name of ['eventName','startAt','endAt','venue','details','requestDate','applicant'])$(name).value=d[name]||'';rowContainer.replaceChildren();for(const row of (Array.isArray(d.budget)?d.budget.slice(0,30):[]))addRow(row);if(!rowContainer.children.length)for(let i=0;i<4;i++)addRow();total();ctx.clearRect(0,0,canvas.width,canvas.height);drawn=false;if(typeof d.signature==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(d.signature)){const img=new Image();img.onload=()=>{ctx.drawImage(img,0,0,canvas.width,canvas.height);drawn=true;};img.src=d.signature;}}
 function verify(){
  if(!$('eventName').value.trim()||!$('venue').value.trim()||!$('details').value.trim()||!$('applicant').value.trim()||!$('requestDate').value||!$('startAt').value||!$('endAt').value){$('status').textContent='행사명·일시·장소·내용·신청자·신청일을 입력하세요.';return false}
  if($('endAt').value<$('startAt').value){$('status').textContent='종료 일시는 시작 이후여야 합니다.';return false}
  for(const r of rows()){if(r.amount&&(Number(r.amount)<0||!Number.isSafeInteger(Number(r.amount)))){$('status').textContent='예산 금액은 0 이상의 정수로 입력하세요.';return false}if(r.amount&&!r.detail){$('status').textContent='예산 금액을 입력한 행은 세부 내역이 필요합니다.';return false}}
  return true;
 }
-function save(){if(!verify())return;try{const str=JSON.stringify(data());localStorage.setItem(key,str);$('status').textContent='이 브라우저에만 임시저장되었습니다. 사업단 제출은 아직 이루어지지 않았습니다.'}catch(e){$('status').textContent='브라우저 임시저장에 실패했습니다.'}}
+function save(){try{const str=JSON.stringify(data());localStorage.setItem(key,str);if(localStorage.getItem(key)!==str)throw Error('저장 검증 실패');$('status').textContent='작성 중 내용과 서명을 이 브라우저에 임시저장했습니다. 사업단 접수는 아직 이루어지지 않았습니다.';}catch(e){$('status').textContent='브라우저 임시저장에 실패했습니다.';}}
 function mark(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
 canvas.addEventListener('pointerdown',e=>{pointer=true;canvas.setPointerCapture(e.pointerId);const p=mark(e);ctx.strokeStyle='#172a39';ctx.lineWidth=2.2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+.01,p.y+.01);ctx.stroke();drawn=true});
 canvas.addEventListener('pointermove',e=>{if(!pointer)return;const p=mark(e);ctx.lineTo(p.x,p.y);ctx.stroke()});canvas.addEventListener('pointerup',()=>pointer=false);canvas.addEventListener('pointercancel',()=>pointer=false);
 $('clearSign').addEventListener('click',()=>{ctx.clearRect(0,0,canvas.width,canvas.height);drawn=false});
-$('addRow').addEventListener('click',()=>addRow());$('deleteRow').addEventListener('click',()=>{if(rowContainer.children.length>1){rowContainer.lastElementChild.remove();total();}});
+$('addRow').addEventListener('click',()=>{if(rowContainer.children.length>=30){$('status').textContent='예산 내역은 최대 30행까지 입력할 수 있습니다.';return;}addRow();});$('deleteRow').addEventListener('click',()=>{if(rowContainer.children.length>1){rowContainer.lastElementChild.remove();total();}});
 $('save').addEventListener('click',save);
 $('print').addEventListener('click',()=>{if(!verify())return;if(!drawn){$('status').textContent='작성자 서명을 입력한 뒤 PDF를 저장하세요.';return;}window.print();});
 try{const s=localStorage.getItem(key);if(s)load(JSON.parse(s));else load({requestDate:new Date().toLocaleDateString('en-CA')});}catch(e){load({requestDate:new Date().toLocaleDateString('en-CA')})}
