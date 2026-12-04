@@ -1,0 +1,141 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>양식 12. 행사 개최 신청서 | 로봇특성화대학사업단</title><style>
+:root{--ink:#163b52;--accent:#205674;--soft:#edf4f8;--line:#a7bdcb;--warning:#7c4f15}
+*{box-sizing:border-box}body{margin:0;background:#edf1f4;color:#263e4d;font:14px/1.55 "Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+header{max-width:860px;margin:22px auto 0;display:flex;align-items:center;justify-content:space-between;gap:10px}header a{color:var(--accent)}
+button{border:1px solid #809eaf;border-radius:5px;background:#fff;color:var(--ink);padding:8px 14px;cursor:pointer;font:inherit}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #d9aa32;outline-offset:1px}
+.flow{display:flex;align-items:center;gap:8px;font-size:13px;margin:10px 0 14px;color:var(--accent);font-weight:600}
+.flow span{padding:5px 8px;background:#f2f7fa;border:1px solid #cfdae1;border-radius:5px}
+.notice{padding:9px 12px;background:#fff7e7;border:1px solid #e6c786;color:var(--warning);font-size:13px;margin:0 0 14px}
+.sheet{width:min(100%,210mm);min-height:275mm;margin:0 auto 30px;background:#fff;padding:16mm 14mm;box-shadow:0 3px 16px #b7c2c8}
+h1{font-size:23px;letter-spacing:-.4px;text-align:center;color:var(--ink);margin:0 0 24px}
+p{margin:8px 0}.doc-note{font-size:12px;color:#596e7b;margin:0 0 12px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;border:1.3px solid #6d8a9c}
+th,td{border:1px solid #8ba4b5;padding:7px;vertical-align:middle;overflow-wrap:anywhere}
+th{background:var(--soft);font-weight:700;color:var(--ink);text-align:center}
+th.label{width:23%}table input,table textarea{width:100%;border:0;border-radius:0;background:transparent;color:#1e3846;font:inherit;padding:4px 2px}
+textarea{resize:vertical;min-height:90px}textarea.text-content{min-height:125px}
+input:invalid:focus,textarea:invalid:focus{outline:2px solid #c36232}
+.money{text-align:right}input[type=number]{text-align:right}
+form .section-label{margin:17px 0 8px;color:var(--ink);font-size:15px;font-weight:700}
+fieldset{border:0;padding:0;margin:0}
+.action-row{display:flex;gap:8px;align-items:center;margin:8px 0 12px;flex-wrap:wrap}
+tfoot th{background:#e1edf4;text-align:right}.signature-area{margin-top:24px}
+.declare{text-align:center;font-size:14px;margin:24px 0 17px}
+.date-line{text-align:center;margin:0 0 18px}
+.date-line input{border:0;border-bottom:1px solid #90a4b4;text-align:center;width:145px;font:inherit}
+.sign-row{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:20px;min-height:45px}
+.sign-row strong{color:var(--ink)}.signature-image{max-width:110px;max-height:40px;object-fit:contain}
+.approval{border-top:1px solid #d5e0e6;padding-top:13px;text-align:center}
+.sign-tools{margin:22px 0 8px;background:#f2f7fa;padding:14px;border:1px solid #bfd0db}
+.sign-tools h2{margin:0 0 7px;font-size:15px}
+canvas{background:#fff;border:1px solid #a5bac7;display:block;width:100%;max-width:470px;height:95px;touch-action:none}
+.sign-tools label{display:block;margin:9px 0}.sign-tools input[type=file]{max-width:100%}
+.toolbar{margin:0 auto 35px;max-width:860px;display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+#status{font-size:13px;color:#205674}.photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.photo-cell{border:1px solid #8ba4b5;min-height:178px;padding:7px;text-align:center}
+.photo-cell input{display:block;font-size:12px;width:100%;margin-bottom:8px}
+.photo-cell img{max-width:100%;width:100%;height:130px;object-fit:contain;background:#f8fafb}
+.photo-placeholder{padding:43px 0;color:#8497a2}
+.only-print,.field-print-value{display:none}.print-review-mark{text-align:right;font-size:11px;color:#7c4f15;margin:0 0 4mm}
+.footer-note{font-size:11px;color:#647785}
+@media(max-width:700px){header{padding:0 12px}.flow{padding:0 12px;font-size:11px;flex-wrap:wrap}.notice{margin:0 12px 12px}.sheet{padding:22px 14px;min-height:0}.toolbar{margin:0 12px 18px}.photo-grid{grid-template-columns:1fr}.sign-row{justify-content:flex-start}}
+@page{size:A4;margin:9mm}
+@media print{html,body{background:#fff!important;color:#111;font-size:11pt}header,.flow,.notice,.toolbar,.action-row,.sign-tools,.no-print,.footer-note{display:none!important}
+.sheet{width:auto;min-height:0;padding:0;margin:0;box-shadow:none}
+h1{font-size:19pt;margin:3mm 0 9mm}th,td{padding:2mm 2.3mm;border-color:#333}
+th{background:#ececec!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+table{border-color:#333}table input,table textarea{font-size:10pt;outline:0!important;padding:0;min-height:0}
+textarea.text-content{display:none}.only-print{display:block;white-space:pre-wrap;min-height:25mm;word-break:break-word}
+.photo-cell{min-height:52mm}.photo-cell img{height:40mm}
+.photo-cell input{display:none}.photo-placeholder{display:none}
+.declare{margin:8mm 0 5mm}.sign-row{margin-bottom:7mm}
+.section-label{margin:5mm 0 2mm!important}
+table input:not([type=file]),table textarea,.date-line input,.sign-row input{display:none!important}.field-print-value{display:inline;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;line-height:1.4}input[type=date]{width:37mm}.date-line input{width:37mm}
+.approval{break-inside:avoid}
+}</style></head><body data-kind="request"><header class="no-print"><a href="./index.html">← 사업단 서식안내</a><strong>사업단 서식 개발 검토본</strong></header><div class="flow no-print"><span>1. 신청 내용 작성</span><span>2. 작성자 직접 서명</span><span>3. 검토용 PDF 출력</span></div><p class="notice no-print">개발 시험본입니다. 접수·관리자 수정·사업단장 서명 연동 전이므로, 출력 PDF를 산학협력단 최종 제출본으로 사용하지 마세요.</p><main class="sheet"><p class="print-review-mark only-print">검토본 · 사업단 접수 및 사업단장 승인 전</p><h1>양식 12. 행사 개최 신청서</h1><form id="documentForm" autocomplete="on"><p class="doc-note">산학협력단 첨부양식 12 · (사업단 주관) 행사 개최 신청서</p>
+<table><tbody>
+<tr><th class="label" scope="row"><label for="eventName">행사명</label></th><td><input id="eventName" name="eventName" maxlength="140" required></td></tr>
+<tr><th class="label" scope="row"><label for="eventStart">일시</label></th><td><div style="display:flex;gap:8px;flex-wrap:wrap"><label>시작 <input id="eventStart" type="datetime-local" required></label><label>종료 <input id="eventEnd" type="datetime-local" required></label></div></td></tr>
+<tr><th class="label" scope="row"><label for="eventLocation">장소</label></th><td><input id="eventLocation" maxlength="180" required></td></tr>
+<tr><th class="label" scope="row"><label for="eventSummary">내용</label></th><td><textarea id="eventSummary" rows="4" maxlength="850" required placeholder="행사 목적 및 주요 내용"></textarea></td></tr>
+</tbody></table>
+<div class="section-label">예산 신청 내역 <small style="font-weight:400">(단위: 원, VAT 포함 금액 기준)</small></div>
+<table><thead><tr><th style="width:20%">비목/세목</th><th style="width:40%">세부 내역</th><th style="width:19%">금액</th><th style="width:21%">비고</th></tr></thead><tbody id="budgetRows"></tbody><tfoot><tr><th colspan="2">합계</th><td colspan="2" class="money" id="total">0원</td></tr></tfoot></table>
+<div class="action-row no-print"><button id="addBudget" type="button">예산 항목 추가</button><button id="removeBudget" type="button">마지막 항목 삭제</button><span class="doc-note">최대 8개 항목</span></div><div class="signature-area"><p class="declare">위와 같이 신청하오니 승인하여 주시기 바랍니다.</p><p class="date-line"><input type="date" id="reviewDate" aria-label="신청일" required></p><div class="sign-row"><strong>로봇특성화대학사업단 참여교직원:</strong><input id="applicant" aria-label="신청자 성명" maxlength="40" placeholder="성명" required style="max-width:100px;border:0;border-bottom:1px solid #9db2bf;font:inherit"><span id="applicantPrint" hidden></span><img id="signPrint" class="signature-image" alt="작성자 서명" hidden><span>(인)</span></div><div class="approval"><strong>위의 내용을 승인합니다. 로봇특성화대학사업단장 최용훈 (인)</strong></div></div><div class="sign-tools no-print"><h2>작성자 서명</h2><p class="doc-note">아래에 직접 서명하거나 PNG/JPG 서명 이미지를 등록하세요. 사업단장 서명은 별도 승인 후 반영됩니다.</p><canvas id="signCanvas" width="650" height="150" aria-label="직접 서명 영역"></canvas><div class="action-row"><button type="button" id="clearSignature">서명 지우기</button><label>이미지 업로드 <input id="signFile" type="file" accept="image/png,image/jpeg"></label></div><p id="signStatus">신청자 서명이 없습니다.</p></div></form><p class="footer-note no-print">※ 시험 단계: PDF 저장은 브라우저 인쇄 메뉴를 이용하며, 사업단 시스템으로 자동 제출되지 않습니다.</p></main><div class="toolbar no-print"><button type="button" class="primary" id="printReview">검토용 PDF 저장·인쇄</button><button type="button" id="resetForm">새로 작성</button><span id="status" role="status" aria-live="polite"></span></div><script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const form=$('documentForm');
+let signature='',drawing=false,drawn=false;
+const canvas=$('signCanvas'),ctx=canvas.getContext('2d');
+ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#183b51';
+function p(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};}
+canvas.addEventListener('pointerdown',e=>{e.preventDefault();drawing=true;canvas.setPointerCapture(e.pointerId);const q=p(e);ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(q.x+.01,q.y+.01);ctx.stroke();drawn=true;});
+canvas.addEventListener('pointermove',e=>{if(!drawing)return;e.preventDefault();const q=p(e);ctx.lineTo(q.x,q.y);ctx.stroke();});
+function end(){if(!drawing)return;drawing=false;if(drawn)setSign(canvas.toDataURL('image/png'));}
+canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);
+function setSign(s){signature=s||'';$('signPrint').src=signature;$('signPrint').hidden=!signature;$('signStatus').textContent=signature?'신청자 서명 등록 완료':'신청자 서명이 없습니다.';}
+$('clearSignature').addEventListener('click',()=>{ctx.clearRect(0,0,canvas.width,canvas.height);drawn=false;setSign('');$('signFile').value='';});
+$('signFile').addEventListener('change',e=>{const file=e.target.files?.[0];if(!file)return;
+if(!['image/png','image/jpeg'].includes(file.type)||file.size>3*1024*1024){alert('PNG/JPG 3MB 이하 서명 이미지만 허용됩니다.');e.target.value='';return;}
+const reader=new FileReader();reader.onload=()=>{if(typeof reader.result==='string')setSign(reader.result);};reader.readAsDataURL(file);});
+$('applicant').addEventListener('input',()=>{$('applicantPrint').textContent=$('applicant').value;});
+$('reviewDate').value=new Date().toLocaleDateString('en-CA');
+const requestMode=document.body.dataset.kind==='request';
+if(requestMode){
+ const tbody=$('budgetRows');
+ function addRow(){
+ if(tbody.children.length>=8)return;
+ const tr=document.createElement('tr');
+ tr.innerHTML='<td><input name="budgetCategory" maxlength="55" aria-label="비목 및 세목" required></td><td><input name="budgetDetails" maxlength="170" aria-label="세부 내역" required></td><td><input name="budgetAmount" type="number" min="1" step="1" aria-label="금액 (원)" class="money" required></td><td><input name="budgetNote" maxlength="90" aria-label="비고"></td>';
+ tbody.append(tr);updateTotal();
+ }
+ function updateTotal(){let total=0;tbody.querySelectorAll('[name=budgetAmount]').forEach(el=>{const val=Number(el.value);if(Number.isFinite(val)&&val>0)total+=val;});
+ $('total').textContent=total.toLocaleString('ko-KR')+'원';}
+ $('addBudget').addEventListener('click',addRow);
+ $('removeBudget').addEventListener('click',()=>{if(tbody.children.length>1){tbody.lastElementChild.remove();updateTotal();}});
+ tbody.addEventListener('input',updateTotal);
+ addRow();
+}else{
+ const readerPhotos=new Map();
+ document.querySelectorAll('.photo-upload').forEach(el=>{
+ el.addEventListener('change',()=>{
+ const file=el.files?.[0];const img=$(el.dataset.preview),placeholder=$(el.dataset.placeholder);
+ const prev=readerPhotos.get(el.id);if(prev)URL.revokeObjectURL(prev);readerPhotos.delete(el.id);
+ if(!file){img.removeAttribute('src');img.hidden=true;placeholder.hidden=false;return;}
+ if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5*1024*1024){alert('행사 사진은 PNG/JPG/WEBP 형식, 사진당 5MB 이하로 제한됩니다.');el.value='';img.hidden=true;placeholder.hidden=false;return;}
+ const u=URL.createObjectURL(file);readerPhotos.set(el.id,u);img.src=u;img.hidden=false;placeholder.hidden=true;
+ });
+ });
+ $('eventContent').addEventListener('input',()=>{$('eventContentPrint').textContent=$('eventContent').value;});
+}
+function refreshPrintValues(){
+ document.querySelectorAll('.field-print-value').forEach(el=>el.remove());
+ form.querySelectorAll('input:not([type=file]),textarea').forEach(el=>{
+  if(el.closest('.no-print')||el.id==='eventContent'||el.id==='signerPrint')return;
+  const span=document.createElement('span');span.className='field-print-value';
+  span.textContent=el.value||' ';
+  el.insertAdjacentElement('afterend',span);
+ });
+}
+window.addEventListener('beforeprint',refreshPrintValues);
+$('printReview').addEventListener('click',()=>{
+ if(!form.reportValidity())return;
+ if(!signature){alert('신청자 서명을 등록해 주세요.');$('signCanvas').scrollIntoView({behavior:'smooth',block:'center'});return;}
+ const start=$('eventStart').value,end=$('eventEnd').value;
+ if(start&&end&&start>end){alert('행사 종료일시는 시작일시보다 빠를 수 없습니다.');return;}
+ if(!requestMode){
+ const hasPhoto=Array.from(document.querySelectorAll('.photo-upload')).some(el=>el.files&&el.files.length);
+ if(!hasPhoto){alert('행사 사진을 1장 이상 첨부해 주세요.');return;}
+}
+ const confirmText='사업단 접수 및 사업단장 서명은 아직 연동되지 않았습니다. 검토용 PDF로 인쇄하시겠습니까?';
+ if(!confirm(confirmText))return;
+ $('applicantPrint').textContent=$('applicant').value;
+ if(!requestMode)$('eventContentPrint').textContent=$('eventContent').value;
+ $('status').textContent='브라우저 인쇄창에서 PDF로 저장하세요. 자동 접수는 되지 않습니다.';
+ window.print();
+});
+$('resetForm').addEventListener('click',()=>{if(confirm('입력·서명·사진을 지우고 새로 작성합니까?'))location.reload();});
+})();</script></body></html>

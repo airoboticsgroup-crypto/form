@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>양식11 · 야간 및 휴일 식대 데이터 접수</title>
+<style>
+:root{--ink:#173d54;--pale:#eff5f8;--line:#aebfca}*{box-sizing:border-box}
+body{margin:0;background:#f4f6f8;color:#233f4d;font:14px/1.55 "Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+main{max-width:1020px;margin:24px auto;padding:0 14px}
+h1{font-size:24px;margin:0}h2{font-size:17px;margin:0 0 12px;color:var(--ink)}
+section{background:white;border:1px solid #d1dee4;border-radius:7px;padding:19px;margin:14px 0}
+label{display:block;font-size:13px;font-weight:650;margin-bottom:10px}
+input,select,textarea,button{font:inherit}
+input,select,textarea{display:block;width:100%;padding:9px 8px;border:1px solid var(--line);border-radius:4px;background:#fff}
+textarea{resize:vertical;min-height:65px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{cursor:pointer;border:1px solid #8da8ba;background:white;color:var(--ink);border-radius:5px;padding:8px 13px}
+button.primary{background:var(--ink);color:white;border-color:var(--ink)}
+button:disabled{opacity:.55;cursor:wait}
+.note{padding:10px 13px;background:#eaf5f0;border-left:3px solid #1f8067}
+.note strong{color:#165e4d}small,.muted{font-size:12px;color:#637986}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.table-wrap{overflow:auto}#signatureCanvas{display:block;width:min(100%,470px);height:120px;max-width:100%;background:#fff;border:1px solid #aac0ca;touch-action:none;margin:8px 0}
+.sign-help{font-size:12px;color:#647785;margin:4px 0 9px}
+table{border-collapse:collapse;width:100%;min-width:875px}
+th,td{border-bottom:1px solid #d0dfe6;padding:6px;vertical-align:middle}
+th{background:var(--pale);color:var(--ink);font-size:13px;text-align:center}
+td input,td select,td textarea{border:0;background:transparent}
+td textarea{min-height:58px}td .remove{padding:5px}
+#status{white-space:pre-wrap}#status.error{color:#b73d28}#status.ok{color:#146548}
+.receipt{font-weight:700;font-size:18px;color:#176348}
+[hidden]{display:none!important}
+@media(max-width:650px){.grid{grid-template-columns:1fr}}
+@media print{body{background:white}button,.actions,#status,.no-print{display:none!important}main{max-width:none}}
+</style></head><body><main>
+<header><h1>야간 및 휴일 식대 업무일지</h1>
+<p class="note"><strong>신청서 전체 내용 취합</strong> · 신청자들이 작성한 모든 항목을 엑셀로 모읍니다. 신청자 서명도 이미지 링크로 보존합니다.</p>
+<p class="muted">서식 PDF는 만들지 않습니다. 입력한 식대 내역을 하나의 취합표에 저장하고, 업무 통계는 별도 탭에서 자동 집계합니다.</p></header>
+<form id="mealForm">
+<section><h2>1. 신청 정보</h2>
+<p class="muted"><strong>사업명:</strong> 로봇특성화대학사업단 · <strong>과제책임자:</strong> 사업단장 최용훈</p>
+<div class="grid">
+<label>구분<select id="category" required><option value="">선택하세요</option><option>교과목 개발</option><option>기업협업 교과목</option><option>비교과 프로그램</option><option>기타</option></select></label>
+<label>교과목·프로그램명<input id="course" required maxlength="200"></label>
+</div>
+<div class="grid"><label>신청자 성명<input id="applicant" maxlength="60" required></label>
+<label>신청일<input id="date" type="date" required></label></div>
+<div class="grid">
+<label>회의록 분류<select id="meetingCategory" required><option value="">선택하세요</option><option>교과</option><option>비교과</option><option>기타</option></select></label>
+<label>담당교수 성명<input id="professor" maxlength="60" required placeholder="교수 성명"></label>
+</div>
+<p class="muted">회의록은 <strong>교과·비교과·기타 → 담당교수 폴더</strong>로 자동 분류하고, 같은 교수의 기존 폴더를 재사용합니다.</p>
+<div class="sign-section"><strong>신청자 서명</strong>
+<p class="sign-help">원본 신청서의 서명 항목도 보존합니다. 직접 서명하거나 PNG/JPG 이미지로 등록할 수 있습니다. 서명은 PDF가 아닌 파일 링크로 엑셀에 취합됩니다.</p>
+<canvas id="signatureCanvas" width="700" height="180" aria-label="신청자 직접 서명"></canvas>
+<div class="actions"><button type="button" id="clearSign">서명 삭제</button>
+<label style="margin:0">서명 이미지 선택 <input type="file" id="signatureFile" accept="image/png,image/jpeg" style="max-width:310px"></label>
+<span id="signatureStatus" class="muted">등록된 서명 없음</span></div>
+</div>
+</section>
+<section><h2>2. 야간·휴일 식대내역</h2>
+<div class="table-wrap"><table style="min-width:960px"><colgroup>
+<col style="width:11%"><col style="width:15%"><col style="width:12%"><col style="width:18%"><col style="width:28%"><col style="width:11%"><col style="width:5%">
+</colgroup><thead><tr><th>집행구분</th><th>참여유형</th><th>성명</th><th>근무일시</th><th>업무 내용</th><th>금액(원)</th><th>삭제</th></tr></thead>
+<tbody id="entries"></tbody></table></div>
+<div class="actions"><button type="button" id="addRow">+ 식대 기록 추가</button><button type="button" id="removeRow">마지막 기록 삭제</button><strong id="total">합계 0원</strong></div>
+<p class="muted">※ 기록별로 식대/다과를 구분합니다. 최대 30건, 건별 금액 1~30,000원이며 실제 집행 기준은 담당자가 확인합니다.</p>
+</section>
+<section><h2>3. 회의록 첨부</h2>
+<p class="muted">회의록 파일이 있으면 첨부하세요. PDF·HWP/HWPX·DOCX·PNG·JPG, 최대 3개, 파일당 5MB·합계 10MB입니다. 업로드된 파일은 담당교수 폴더에 저장되며 엑셀에 링크가 남습니다.</p>
+<label>회의록 파일 선택 (선택사항)<input id="meetingFiles" type="file" multiple accept=".pdf,.hwp,.hwpx,.docx,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"></label>
+</section>
+<section><h2>4. 신청서 제출</h2>
+<p class="muted">신청자는 제출만 하면 됩니다. 사업단에서 모든 신청 내용을 한 개의 구글시트로 취합하고 필요할 때 엑셀(.xlsx)로 내려받습니다.</p>
+<div class="actions"><button type="submit" class="primary" id="submit">사업단에 신청서 제출</button></div>
+<p id="status" role="status" aria-live="polite"></p></section>
+</form>
+<section id="receiptPanel" hidden><h2>데이터 접수 완료</h2><p class="receipt" id="receipt"></p>
+<p>모든 신청서 항목이 사업단의 신청서취합 시트에 저장되었습니다. 서명 파일을 등록했다면 드라이브 링크도 함께 기록됩니다.</p>
+<button type="button" id="restart">새로 작성</button></section>
+<footer class="muted">로봇특성화대학사업단 · 업무일지 데이터 접수</footer>
+</main><script>
+(function(){
+'use strict';const $=id=>document.getElementById(id),form=$('mealForm'),status=$('status');
+let requestKey=crypto.randomUUID(),busy=false,receipt=null,signatureData='';
+const types=['참여교원','사업단소속교직원','학생TA'];
+function row(data={}){
+ if($('entries').children.length>=30){show('최대 30건까지 입력할 수 있습니다.',true);return;}
+ const tr=document.createElement('tr');
+ for(const [field,kind,req] of [['expenseType','select',true],['type','select',true],['name','text',true],['when','datetime-local',true],['work','textarea',true],['amount','number',true]]){
+ const td=document.createElement('td');
+ const e=document.createElement(kind==='select'?'select':kind==='textarea'?'textarea':'input');
+ if(e.tagName==='INPUT')e.type=kind;e.dataset.field=field;e.required=req;
+ e.setAttribute('aria-label',{expenseType:'집행구분',type:'참여유형',name:'성명',when:'근무일시',work:'업무내용',amount:'금액'}[field]);
+ if(field==='type'||field==='expenseType'){
+ const blank=document.createElement('option');blank.value='';blank.textContent='선택';e.append(blank);
+ for(const t of (field==='type'?types:['식대','다과'])){const o=document.createElement('option');o.textContent=t;o.value=t;e.append(o);}
+}
+ if(field==='name')e.maxLength=60;if(field==='work')e.maxLength=1000;
+ if(field==='amount'){e.min='1';e.max='30000';e.step='1';e.addEventListener('input',recalc);}
+ e.value=data[field]||'';td.append(e);tr.append(td);
+ }
+ const td=document.createElement('td'),remove=document.createElement('button');
+ remove.textContent='삭제';remove.type='button';remove.className='remove';remove.onclick=()=>{
+ if($('entries').children.length<2){show('식대내역은 최소 1건이어야 합니다.',true);return;}tr.remove();recalc();
+ };td.append(remove);tr.append(td);$('entries').append(tr);recalc();
+}
+function rows(){return Array.from($('entries').children).map(tr=>Object.fromEntries(Array.from(tr.querySelectorAll('[data-field]')).map(e=>[e.dataset.field,e.value.trim()])));}
+function payload(){return{requestKey,category:$('category').value,course:$('course').value.trim(),applicant:$('applicant').value.trim(),date:$('date').value,
+professor:$('professor').value.trim(),meetingCategory:$('meetingCategory').value,rows:rows(),signature:signatureData};}
+// 서명 캔버스 입력 또는 이미지 파일 업로드: 문서 PDF는 생성하지 않습니다.
+const canvas=$('signatureCanvas'),ctx=canvas.getContext('2d');
+ctx.lineWidth=3.2;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#183b51';
+let drawing=false;
+const xy=e=>{const r=canvas.getBoundingClientRect();return{
+  x:(e.clientX-r.left)*canvas.width/r.width,
+  y:(e.clientY-r.top)*canvas.height/r.height
+};};
+canvas.addEventListener('pointerdown',e=>{
+ e.preventDefault();drawing=true;canvas.setPointerCapture(e.pointerId);
+ const p=xy(e);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+.1,p.y+.1);ctx.stroke();
+});
+canvas.addEventListener('pointermove',e=>{if(!drawing)return;e.preventDefault();const p=xy(e);ctx.lineTo(p.x,p.y);ctx.stroke();});
+function endSign(){if(!drawing)return;drawing=false;const v=canvas.toDataURL('image/png');if(v.length>900000){show('서명 이미지 용량이 큽니다. 간단히 다시 서명하세요.',true);return;}signatureData=v;$('signatureStatus').textContent='서명 등록 완료';}
+canvas.addEventListener('pointerup',endSign);canvas.addEventListener('pointercancel',endSign);
+$('clearSign').onclick=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);signatureData='';$('signatureFile').value='';$('signatureStatus').textContent='등록된 서명 없음';};
+$('signatureFile').addEventListener('change',e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ if(!['image/png','image/jpeg'].includes(file.type)||file.size>1500000){show('PNG/JPG 1.5MB 이하 파일만 등록할 수 있습니다.',true);e.target.value='';return;}
+ const reader=new FileReader();
+ reader.onload=()=>{const img=new Image();img.onload=()=>{
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const k=Math.min(canvas.width/img.width,canvas.height/img.height);
+  ctx.drawImage(img,(canvas.width-img.width*k)/2,(canvas.height-img.height*k)/2,img.width*k,img.height*k);
+  const data=canvas.toDataURL('image/png');if(data.length>900000){$('clearSign').click();show('서명 이미지 용량을 줄여 주세요.',true);return;}
+  signatureData=data;$('signatureStatus').textContent='서명 이미지 등록 완료';
+ };img.src=reader.result;};reader.readAsDataURL(file);
+});
+function recalc(){
+ const values=rows().map(r=>Number(r.amount)||0);$('total').textContent='합계 '+values.reduce((a,b)=>a+b,0).toLocaleString('ko-KR')+'원';
+}
+function show(message,error){status.textContent=message;status.className=error?'error':'ok';}
+function readMeetingFiles(){
+ const files=Array.from($('meetingFiles').files||[]);
+ if(files.length>3||files.reduce((a,f)=>a+f.size,0)>10*1024*1024||files.some(f=>f.size>5*1024*1024||!f.size))
+  return Promise.reject(Error('회의록은 3개 이하, 개당 5MB·합계 10MB 이하여야 합니다.'));
+ return Promise.all(files.map(f=>new Promise((resolve,reject)=>{
+  const filename=f.name;
+  if(!/\.(pdf|hwp|hwpx|docx|png|jpg|jpeg)$/i.test(filename))return reject(Error('회의록 파일은 PDF·HWP/HWPX·DOCX·PNG·JPG만 허용합니다.'));
+  const reader=new FileReader();reader.onerror=()=>reject(Error('회의록 파일을 읽지 못했습니다.'));
+  reader.onload=()=>resolve({name:filename,base64:String(reader.result).split(',')[1]||''});
+  reader.readAsDataURL(f);
+ })));
+}
+function validate(){
+ if(!form.reportValidity())return false;
+ const p=payload();
+ if(p.rows.some((r,i)=>!Number.isSafeInteger(Number(r.amount))||Number(r.amount)<1||Number(r.amount)>30000)){show('사용금액은 1~30,000원 사이의 정수로 입력하세요.',true);return false;}
+ return true;
+}
+$('addRow').onclick=()=>row();
+$('removeRow').onclick=()=>{if($('entries').children.length>1){$('entries').lastElementChild.remove();recalc();}};
+
+function setBusy(value){busy=value;form.querySelectorAll('input,select,textarea,button').forEach(e=>e.disabled=value);}
+form.onsubmit=async e=>{e.preventDefault();if(busy||receipt||!validate())return;
+ if(!(typeof google!=='undefined'&&google.script&&google.script.run)){show('온라인 접수 서버가 아직 연결되지 않았습니다. 사업단 담당자에게 문의하세요.',true);return;}
+ setBusy(true);show('회의록 첨부 확인 및 접수 중입니다.',false);
+ try {
+  const p=payload();p.meetingFiles=await readMeetingFiles();
+  google.script.run.withSuccessHandler(r=>{receipt=r;setBusy(false);form.hidden=true;$('receiptPanel').hidden=false;$('receipt').textContent='접수번호: '+r.receipt;status.textContent='';}).withFailureHandler(err=>{setBusy(false);show((err.message||String(err))+'\n접수번호 확인 전 동일 화면에서 재시도하세요.',true);}).submitMealData(p);
+ }catch(err){setBusy(false);show(err.message||String(err),true);}
+};
+$('restart').onclick=()=>location.reload();
+$('date').value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+row();
+})();</script></body></html>
