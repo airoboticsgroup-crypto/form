@@ -91,7 +91,7 @@
 
   const report = (text, isError=false) => {
     status.textContent=text;
-    status.className = 'status' + (isError ? ' error' : '');
+    status.className = 'status submit-status no-print' + (isError ? ' error' : '');
   };
   let submissionId = '';
   let inFlight = false;
@@ -194,9 +194,17 @@
     inFlight=false;
     if (msg.success) {
       completed=true;
-      btn.textContent='저장 및 제출 완료';
+      btn.textContent='제출완료';
+      btn.classList.add('is-complete');
       btn.disabled=true;
-      report('접수 완료 · 접수번호 '+msg.receipt+' · PDF가 사업단 Drive에 보관되었습니다.');
+      btn.setAttribute('aria-disabled','true');
+      report('');
+      status.classList.add('submitted');
+      const strong=document.createElement('strong');
+      strong.textContent='제출완료';
+      const detail=document.createElement('span');
+      detail.textContent=' · 접수번호 '+msg.receipt+' · PDF가 사업단 Drive에 저장되었습니다.';
+      status.replaceChildren(strong, detail);
     } else {
       btn.disabled=false; btn.setAttribute('aria-disabled','false');
       report(msg.message || '접수 오류. 동일 화면에서 재시도하세요.',true);
