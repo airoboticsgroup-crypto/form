@@ -186,6 +186,24 @@
 
   const isGoogleOrigin = origin => origin==='https://script.google.com' ||
     /^https:\/\/[a-z0-9.-]+\.googleusercontent\.com$/.test(origin) || origin==='null';
+  $('resetBtn')?.addEventListener('click', () => {
+    // 기존 초기화 핸들러 뒤에서 상태만 재설정합니다.
+    // 취소 선택 시 기존 값이 남아 있으므로 제출 완료 상태도 유지합니다.
+    if (!completed && !submissionId) return;
+    if (form.querySelector('#writerName')?.value || $('writerSignBox')?.dataset.signed === 'true') return;
+    completed = false;
+    submissionId = '';
+    inFlight = false;
+    clearTimeout(timeoutId);
+    status.className = 'status submit-status no-print';
+    btn.classList.remove('is-complete');
+    btn.textContent = configured ? '저장 및 제출' : '저장 및 제출 (서버 연결 필요)';
+    btn.disabled = !configured;
+    btn.setAttribute('aria-disabled', String(!configured));
+    for (const id of extraIds) $(id).value = '';
+    saveExtras();
+  });
+
   window.addEventListener('message', event => {
     const msg=event.data;
     if (!isGoogleOrigin(event.origin) || !msg || typeof msg!=='object' ||
