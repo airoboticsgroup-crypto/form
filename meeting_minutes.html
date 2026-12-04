@@ -130,6 +130,25 @@ tr.attendee-row{height:34px}
 
 .test-note{max-width:1180px;margin:12px auto 0;background:#fff;border:1px solid #d3e2d9;padding:9px 12px;border-radius:5px;color:#4d6356;font-size:12px}
 @media print{.test-note{display:none!important}}
+
+/* 양식14: 작성자 서명은 PDF에 인쇄하며 입력 안내만 화면에 표시 */
+.signature-section{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:12px 0 4px;padding:8px 0;font-size:12px;break-inside:avoid}
+.signature-name{display:flex;align-items:center;gap:7px;font-size:12px}
+.signature-name input{width:116px;max-width:116px;padding:5px 7px}
+.signature-box{position:relative;width:142px;height:46px;border:1px dashed #286f8b;background:#f2f9fd;border-radius:4px;touch-action:none;box-sizing:border-box}
+.signature-box canvas{display:block;width:100%;height:100%;touch-action:none;position:relative;z-index:1;cursor:crosshair;background:transparent}
+.signature-guide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:2;pointer-events:none;font-size:11px;color:#39667b}
+.signature-box[data-signed="true"] .signature-guide{display:none}
+.signature-seal{white-space:nowrap}
+#clearWriterSignature{padding:5px 8px;border:1px solid #becfc7;color:#265643;background:#fff;border-radius:4px;font-size:11px}
+@media print{
+ .signature-section{display:flex!important;justify-content:flex-end!important;align-items:center!important;flex-wrap:nowrap!important;gap:6px!important;padding:2px 0!important;margin:9px 0 3px!important;break-inside:avoid!important}
+ .signature-name input{width:95px!important;max-width:95px!important;border:0!important;background:transparent!important;padding:0!important;font-size:11px!important}
+ .signature-box{width:112px!important;height:37px!important;border:0!important;background:transparent!important;border-radius:0!important}
+ .signature-guide,#clearWriterSignature{display:none!important}
+ .signature-box canvas{display:block!important;background:transparent!important}
+}
+
 </style>
 </head>
 <body>
@@ -141,11 +160,12 @@ tr.attendee-row{height:34px}
    <button type="button" id="saveDraftBtn">임시저장</button>
    <button type="button" id="loadDraftBtn">불러오기</button>
    <button type="button" id="resetBtn">다시 작성</button>
-   <button type="button" class="primary" id="printBtn">PDF 저장 · 인쇄</button>
+   <button type="button" class="primary" id="printBtn">서명 PDF 저장 · 인쇄</button>
+   <button type="button" id="submitBtn" title="서명 PDF 파일을 메일에 첨부하여 사업단에 제출합니다">사업단 제출</button>
   </div>
  </div>
 </header>
-<div class="test-note" role="note">작성 중 임시저장은 현재 브라우저에만 보관됩니다. 사업단 공용 접수 및 승인서명은 아직 연결되지 않았으며 인쇄물은 검토용입니다.</div>
+<div class="test-note" role="note">임시저장은 이 브라우저에만 보관됩니다. 작성자 서명 후 PDF를 저장하고, 사업단 제출 버튼에서 메일에 PDF를 직접 첨부하여 전송하세요. 자동 제출되지 않습니다.</div>
 <main class="wrap">
  <article class="sheet" aria-label="첨부 양식 14 회의록">
   <div class="form-number">첨부 · 양식 14.</div>
@@ -224,6 +244,11 @@ tr.attendee-row{height:34px}
      <tbody id="attendeeRows"></tbody>
     </table>
    </div>
+   <section class="signature-section" aria-label="회의록 작성자 서명">
+    <label class="signature-name" for="writerName"><strong>작성자</strong><input type="text" id="writerName" maxlength="100" placeholder="작성자 성명" autocomplete="name" aria-label="작성자 성명"></label>
+    <div class="signature-box" id="writerSignBox" data-signed="false"><span class="signature-guide" aria-hidden="true">여기에 서명하세요</span><canvas id="writerSignature" width="440" height="132" aria-label="작성자 서명 입력칸"></canvas></div><span class="signature-seal">(인)</span>
+    <button type="button" id="clearWriterSignature" class="no-print">서명 지우기</button>
+   </section>
    <p class="hint">※ 세부내역 영수증 첨부 매장 : 편의점, 카페, 결재대행 및 결재솔루션, 운영법인명, 백화점, 쇼핑몰</p>
    <div class="receipt-link" aria-label="영수증 첨부 안내"><strong>영수증 첨부 폴더 안내</strong><span>회의비 영수증과 관련 세부내역 증빙은 아래 Drive 폴더에 첨부하세요.</span><a href="https://drive.google.com/drive/folders/1DoEfIS6IbL0UVxJoGUHta8tdcI4-yx3H" target="_blank" rel="noopener noreferrer">영수증 첨부 Drive 폴더 열기</a><span class="receipt-url print-only">https://drive.google.com/drive/folders/1DoEfIS6IbL0UVxJoGUHta8tdcI4-yx3H</span><small>파일 업로드에는 해당 Drive 폴더의 접근 권한이 필요합니다.</small></div>
   </form>
@@ -234,6 +259,14 @@ tr.attendee-row{height:34px}
 (function(){
  const $=id=>document.getElementById(id);
  const form=$("minutesForm"),rows=$("attendeeRows"),status=$("status");
+ const signatureCanvas=$("writerSignature"),signatureContext=signatureCanvas.getContext("2d"),signatureBox=$("writerSignBox");
+ let signatureDrawn=false,signatureActive=false;
+ function clearSignature(){signatureContext.clearRect(0,0,signatureCanvas.width,signatureCanvas.height);signatureDrawn=false;signatureBox.dataset.signed="false";}
+ function signPos(event){const rect=signatureCanvas.getBoundingClientRect();return {x:(event.clientX-rect.left)*signatureCanvas.width/rect.width,y:(event.clientY-rect.top)*signatureCanvas.height/rect.height};}
+ signatureCanvas.addEventListener("pointerdown",event=>{event.preventDefault();signatureActive=true;signatureCanvas.setPointerCapture(event.pointerId);const pos=signPos(event);signatureContext.strokeStyle="#1e2c36";signatureContext.lineWidth=3;signatureContext.lineJoin="round";signatureContext.lineCap="round";signatureContext.beginPath();signatureContext.moveTo(pos.x,pos.y);signatureContext.lineTo(pos.x+.01,pos.y+.01);signatureContext.stroke();signatureDrawn=true;signatureBox.dataset.signed="true";});
+ signatureCanvas.addEventListener("pointermove",event=>{if(!signatureActive)return;event.preventDefault();const pos=signPos(event);signatureContext.lineTo(pos.x,pos.y);signatureContext.stroke();});
+ for(const name of ["pointerup","pointercancel","lostpointercapture"])signatureCanvas.addEventListener(name,()=>{signatureActive=false;});
+ $("clearWriterSignature").addEventListener("click",clearSignature);
  function report(message,error=false){status.textContent=message;status.className="status"+(error?" error":"");}
  function makeAttendee(){
   if(rows.children.length>=30){report("참석자는 최대 30명까지 입력할 수 있습니다.",true);return;}
@@ -323,18 +356,19 @@ tr.attendee-row{height:34px}
  }
 
  const draftKey="airobotics.form14.minutes.draft.v1";
- const draftFields=["categoryOther","courseName","programName","programTypeOther","meetingAt","meetingFee","meetingLocation","meetingPurpose","meetingContent"];
+ const draftFields=["categoryOther","courseName","programName","programTypeOther","meetingAt","meetingFee","meetingLocation","meetingPurpose","meetingContent","writerName"];
  const personFields=["org","name","rank","dept","studentNo"];
  function captureDraft(){
   const fields=Object.fromEntries(draftFields.map(id=>[id,$(id).value]));
   const selected={};
   for(const name of ["meetingCategory","programType"]){const el=form.querySelector('input[name="'+name+'"]:checked');selected[name]=el?el.value:"";}
   const people=[...rows.children].map(tr=>Object.fromEntries(personFields.map(k=>[k,tr.querySelector('input[data-key="'+k+'"]').value])));
-  return {fields,selected,people};
+  return {fields,selected,people,signature:signatureDrawn?signatureCanvas.toDataURL("image/png"):""};
  }
  function restoreDraft(d){
   if(!d||typeof d!=="object")throw Error("저장 자료 형식 오류");
-  form.reset();
+  form.reset();clearSignature();
+  if(typeof d.signature==="string"&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(d.signature)&&d.signature.length<250000){const restored=new Image();restored.onload=()=>{signatureContext.drawImage(restored,0,0,signatureCanvas.width,signatureCanvas.height);signatureDrawn=true;signatureBox.dataset.signed="true";};restored.src=d.signature;}
   for(const id of draftFields)if(typeof d.fields?.[id]==="string")$(id).value=d.fields[id];
   for(const name of ["meetingCategory","programType"]){const value=d.selected?.[name];if(value){const el=[...form.querySelectorAll('input[name="'+name+'"]')].find(x=>x.value===value);if(el)el.checked=true;}}
   rows.replaceChildren();
@@ -351,15 +385,30 @@ tr.attendee-row{height:34px}
   catch(e){report("임시저장 자료를 불러올 수 없습니다.",true);}
  });
  $("addPerson").addEventListener("click",makeAttendee);
+ function validateSigned(){
+  if(!validate())return false;
+  if(!$("writerName").value.trim()){report("작성자 성명을 입력하세요.",true);$("writerName").focus();return false;}
+  if(!signatureDrawn){report("작성자 서명을 입력하세요.",true);signatureCanvas.focus();return false;}
+  return true;
+ }
  $("printBtn").addEventListener("click",()=>{
-  if(!validate())return;
+  if(!validateSigned())return;
   syncPrint();
-  report("인쇄 창에서 'PDF로 저장'을 선택하세요.");
+  report("인쇄 창에서 'PDF로 저장'을 선택하세요. 저장 후 사업단 제출 버튼으로 메일을 작성하고 PDF를 직접 첨부해야 합니다.");
   window.print();
+ });
+ $("submitBtn").addEventListener("click",()=>{
+  if(!validateSigned())return;
+  if(!confirm("서명된 회의록 PDF를 이미 저장했습니까? 메일 작성창이 열리며 PDF는 자동 첨부되지 않습니다. 직접 첨부하여 발송해야 제출됩니다."))return;
+  const writer=$("writerName").value.trim(),date=$("meetingAt").value.slice(0,10),cat=choice("meetingCategory","categoryOther");
+  const subject="[양식14 회의록 제출] "+writer+" "+date;
+  const body="양식 14 회의록을 제출합니다.\\n\\n작성자: "+writer+"\\n회의일시: "+$("meetingAt").value.replace("T"," ")+"\\n구분: "+cat+"\\n\\n서명된 회의록 PDF 파일을 직접 첨부하여 발송하세요.\\n영수증은 기존 공개 영수증 폴더에 별도로 제출합니다.\\n※ 회의록 PDF는 공개 영수증 폴더에 업로드하지 마세요.";
+  report("메일 작성창을 엽니다. PDF를 직접 첨부하고 발송하기 전까지 사업단 제출은 완료되지 않습니다.");
+  window.location.href="mailto:ai.robot.kw@gmail.com?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
  });
  $("resetBtn").addEventListener("click",()=>{
   if(!confirm("작성한 회의록 내용을 모두 지울까요?"))return;
-  form.reset();rows.replaceChildren();for(let i=0;i<5;i++)makeAttendee();report("");
+  form.reset();clearSignature();rows.replaceChildren();for(let i=0;i<5;i++)makeAttendee();report("");
  });
  window.addEventListener("beforeprint",syncPrint);
  for(let i=0;i<5;i++)makeAttendee();
