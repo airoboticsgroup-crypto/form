@@ -127,6 +127,9 @@ tr.attendee-row{height:34px}
   .receipt-link .receipt-url{display:block!important;font-size:9.5px!important;overflow-wrap:anywhere!important;word-break:break-all!important}
 }
 
+
+.test-note{max-width:1180px;margin:12px auto 0;background:#fff;border:1px solid #d3e2d9;padding:9px 12px;border-radius:5px;color:#4d6356;font-size:12px}
+@media print{.test-note{display:none!important}}
 </style>
 </head>
 <body>
@@ -135,11 +138,14 @@ tr.attendee-row{height:34px}
   <div><strong>양식 14 · 회의록</strong><div class="status" id="status" aria-live="polite"></div></div>
   <div class="actions">
    <a href="./index.html">서식 목록으로 돌아가기</a>
+   <button type="button" id="saveDraftBtn">임시저장</button>
+   <button type="button" id="loadDraftBtn">불러오기</button>
    <button type="button" id="resetBtn">다시 작성</button>
    <button type="button" class="primary" id="printBtn">PDF 저장 · 인쇄</button>
   </div>
  </div>
 </header>
+<div class="test-note" role="note">작성 중 임시저장은 현재 브라우저에만 보관됩니다. 사업단 공용 접수 및 승인서명은 아직 연결되지 않았으며 인쇄물은 검토용입니다.</div>
 <main class="wrap">
  <article class="sheet" aria-label="첨부 양식 14 회의록">
   <div class="form-number">첨부 · 양식 14.</div>
@@ -315,6 +321,35 @@ tr.attendee-row{height:34px}
   if(!people.length){report("회의 참석자를 1명 이상 입력하세요.",true);return false;}
   return true;
  }
+
+ const draftKey="airobotics.form14.minutes.draft.v1";
+ const draftFields=["categoryOther","courseName","programName","programTypeOther","meetingAt","meetingFee","meetingLocation","meetingPurpose","meetingContent"];
+ const personFields=["org","name","rank","dept","studentNo"];
+ function captureDraft(){
+  const fields=Object.fromEntries(draftFields.map(id=>[id,$(id).value]));
+  const selected={};
+  for(const name of ["meetingCategory","programType"]){const el=form.querySelector('input[name="'+name+'"]:checked');selected[name]=el?el.value:"";}
+  const people=[...rows.children].map(tr=>Object.fromEntries(personFields.map(k=>[k,tr.querySelector('input[data-key="'+k+'"]').value])));
+  return {fields,selected,people};
+ }
+ function restoreDraft(d){
+  if(!d||typeof d!=="object")throw Error("저장 자료 형식 오류");
+  form.reset();
+  for(const id of draftFields)if(typeof d.fields?.[id]==="string")$(id).value=d.fields[id];
+  for(const name of ["meetingCategory","programType"]){const value=d.selected?.[name];if(value){const el=[...form.querySelectorAll('input[name="'+name+'"]')].find(x=>x.value===value);if(el)el.checked=true;}}
+  rows.replaceChildren();
+  for(const person of (Array.isArray(d.people)?d.people.slice(0,30):[])){makeAttendee();const tr=rows.lastElementChild;for(const k of personFields){const el=tr.querySelector('input[data-key="'+k+'"]');if(typeof person?.[k]==="string")el.value=person[k];}}
+  while(rows.children.length<5)makeAttendee();
+  syncPrint();
+ }
+ $("saveDraftBtn").addEventListener("click",()=>{
+  try{const content=JSON.stringify(captureDraft());localStorage.setItem(draftKey,content);if(localStorage.getItem(draftKey)!==content)throw Error("저장 확인 실패");report("이 브라우저에 임시저장했습니다. 사업단 제출은 아직 이루어지지 않았습니다.");}
+  catch(e){report("임시저장에 실패했습니다. 저장 공간 또는 브라우저 설정을 확인하세요.",true);}
+ });
+ $("loadDraftBtn").addEventListener("click",()=>{
+  try{const saved=localStorage.getItem(draftKey);if(!saved){report("임시저장된 회의록이 없습니다.",true);return;}if(!confirm("현재 입력내용을 임시저장 내용으로 바꾸시겠습니까?"))return;restoreDraft(JSON.parse(saved));report("임시저장 자료를 불러왔습니다.");}
+  catch(e){report("임시저장 자료를 불러올 수 없습니다.",true);}
+ });
  $("addPerson").addEventListener("click",makeAttendee);
  $("printBtn").addEventListener("click",()=>{
   if(!validate())return;
