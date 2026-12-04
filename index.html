@@ -69,7 +69,7 @@ function renderForms(){
   for(const name of ['번호','서식명','관리자 접속']){const th=el('th','',name);th.setAttribute('scope','col');headers.append(th);}
   head.append(headers);table.classList.add('admin-table');const cg=el('colgroup');for(const c of ['col-a','col-b','col-c']){cg.append(el('col',c));}table.append(cg);table.append(head);const body=el('tbody');
   const links={
-    '양식 1':[{url:'https://docs.google.com/spreadsheets/d/15qPQ06_5Sa6z4O41F3Ykcqcbh-jWqzYSZerST5k8QII/edit#gid=262500126',label:'신청서 처리(시트)'},{url:'https://script.google.com/macros/s/AKfycbz9vxE2nLYTTMJTIh27Wy7HDM3DDDw_PN1ZtH_AEcNLSTK0_Aj1hbaLNdLlTnbTMMh5/exec',label:'교과개발신청서 관리자(SCRIPT 기존링크)'}],
+    '양식 1':[{url:'https://docs.google.com/spreadsheets/d/15qPQ06_5Sa6z4O41F3Ykcqcbh-jWqzYSZerST5k8QII/edit#gid=262500126',label:'신청서 처리'},{url:'https://script.google.com/macros/s/AKfycbz9vxE2nLYTTMJTIh27Wy7HDM3DDDw_PN1ZtH_AEcNLSTK0_Aj1hbaLNdLlTnbTMMh5/exec',label:'교과 개발운영 관리'}],
     '양식 2':{url:'https://docs.google.com/spreadsheets/d/1GpLKo5NAVm3_ZVCDuE8JIJhLToovGL-jg3k8gQH9fdM/edit#gid=35943186',label:'신청서 처리(시트)'},
     '양식 3':{url:'https://script.google.com/macros/s/AKfycbxg6F81csxDniBC69NNvfFgFGUWXISX6lDc8_Z8DW0BvyadFTWBg5ZTZyj2ouHtqcbJ/exec?page=admin',label:'교과목 결과보고서 관리'},
     '양식 4':{url:'https://script.google.com/macros/s/AKfycbzs5V2ZkOhBdcJgBmZCz1rCBwFO19cS9frTk0HHKjCQzO-uGcZMslIN8Ie2-l_Z7aYicg/exec?page=admin',label:'비교과 결과보고서 관리'},
