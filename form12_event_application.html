@@ -36,31 +36,37 @@ canvas{width:100%;height:66px;touch-action:none;background:white}
 @page{size:A4;margin:10mm}
 @media print{html,body{background:white!important}.top,.note,.rowactions,.sign-tools,.status,.small,.no-print{display:none!important}.paper{box-shadow:none;width:auto;min-height:0;margin:0;padding:0}.paper h1{margin:5mm 0 8mm}table,tbody,tr{break-inside:avoid}textarea,input{border:0!important;background:transparent!important;padding:0!important}textarea{resize:none;overflow:hidden}input[type=datetime-local]{font-size:11px}.sigbox{border:0}.approval{margin-top:13mm}}
 </style>
+<link rel="stylesheet" href="./assets/official_forms.css">
+<style>
+.official-paper .print-field{display:none}
+.official-paper .official-table .official-period{font-size:7.9pt;line-height:1.2;word-break:keep-all}
+@media print{.official-paper .print-field{display:inline!important}.official-paper .on-screen-field{display:none!important}}
+</style>
 </head>
 <body>
 <header class="top"><strong>양식 12 · 행사 개최 신청서</strong><div class="actions"><a class="act" href="./index.html">서식 목록</a><a class="act" href="./form13_event_report.html">양식 13 결과보고서</a><button type="button" id="save">임시저장</button><button type="button" id="print" class="primary">검토용 PDF 저장</button></div></header>
 <p class="note"><b>개발검증 화면.</b> 작성 중에도 임시저장이 가능하며 서명도 현재 브라우저에만 보관됩니다. 사업단 공용 접수·사업단장 승인 서명은 아직 연동되지 않았으며 인쇄물은 <b>승인 전 검토본</b>입니다.</p>
-<main class="paper" id="paper">
-<div class="formnum">첨부 · 양식 12.</div>
-<h1>(사업단 주관) 행사 개최 신청서</h1>
-<table class="info">
+<main class="paper official-paper" id="paper">
+<img class="official-header" src="./assets/official_hwp_header.svg" alt="광운대학교 · 로봇특성화대학사업단" width="567" height="53">
+<div class="attachment-line"><strong>첨부</strong><span>양식 12. 행사 개최 신청서</span></div>
+<div class="official-spacer"></div>
+<table class="official-table" aria-label="사업단 원본 양식 12 행사 개최 신청서">
+<colgroup><col style="width:22.5mm"><col style="width:55.1mm"><col style="width:25.2mm"><col style="width:24.5mm"><col style="width:22.7mm"></colgroup>
 <tbody>
-<tr><th><label for="eventName">행사명</label></th><td><input id="eventName" type="text" maxlength="180" required></td></tr>
-<tr><th>일시</th><td><div class="row-dates"><input id="startAt" type="datetime-local" aria-label="시작 일시"><span>~</span><input id="endAt" type="datetime-local" aria-label="종료 일시"></div></td></tr>
-<tr><th><label for="venue">장소</label></th><td><input id="venue" type="text" maxlength="200"></td></tr>
-<tr><th><label for="details">내용</label></th><td><textarea id="details" rows="5" maxlength="5000" aria-label="행사 내용"></textarea></td></tr>
-</tbody>
+<tr><th colspan="5" class="official-title">(사업단 주관) 행사 개최 신청서</th></tr>
+<tr class="form12-short"><th><label for="eventName">행사명</label></th><td colspan="4" class="input-cell"><input id="eventName" type="text" maxlength="180" required></td></tr>
+<tr class="form12-short"><th>일시</th><td class="input-cell"><div class="row-dates on-screen-field"><input id="startAt" type="datetime-local" aria-label="시작 일시"><span>~</span><input id="endAt" type="datetime-local" aria-label="종료 일시"></div><span class="print-field official-period" id="printPeriod"></span></td><th><label for="venue">장소</label></th><td colspan="2" class="input-cell"><input id="venue" type="text" maxlength="200"></td></tr>
+<tr><th>내용</th><td colspan="4" class="input-cell form12-content"><textarea id="details" maxlength="5000" aria-label="행사 내용"></textarea></td></tr>
+<tr><th colspan="5" class="budget-band">예 산 신 청 내 역</th></tr>
+<tr class="budget-head"><th>비목/세목</th><th>세부 내역</th><th colspan="2">금액</th><th>비고</th></tr>
+</tbody><tbody id="budgetRows"></tbody>
+<tfoot><tr class="budget-total"><th colspan="2">합계</th><td colspan="2" class="money" id="total">0</td><td></td></tr></tfoot>
 </table>
-<h2>예산 신청 내역</h2>
-<table class="budget"><thead><tr><th>비목 / 세목</th><th>세부 내역</th><th>금액 (원)</th><th>비고</th></tr></thead>
-<tbody id="budgetRows"></tbody>
-<tfoot><tr><th colspan="2">합계</th><td class="money" id="total">0</td><td></td></tr></tfoot></table>
-<div class="rowactions"><button type="button" id="addRow">＋ 내역 추가</button><button type="button" id="deleteRow">마지막 내역 삭제</button></div>
-<p class="declare">위와 같이 신청하오니 승인하여 주시기 바랍니다.</p>
-<div class="date"><input id="requestDate" type="date" aria-label="신청일"></div>
-<div class="sign"><span>로봇특성화대학사업단 참여교직원 :</span><input id="applicant" type="text" maxlength="100" aria-label="신청자 이름" placeholder="신청자 이름"><span>(인)</span><div class="sigbox"><canvas id="signature" width="408" height="132" aria-label="신청자 서명"></canvas></div></div>
+<p class="official-declare">위와 같이 신청하오니 승인하여 주시기 바랍니다.</p>
+<div class="official-date"><input class="on-screen-field" id="requestDate" type="date" aria-label="신청일"><span class="print-field" id="printRequestDate"></span></div>
+<div class="official-applicant"><span>로봇특성화대학사업단 참여교직원:</span><input id="applicant" type="text" maxlength="100" aria-label="신청자 이름"><span>(인)</span><div class="sigbox"><canvas id="signature" width="408" height="132" aria-label="신청자 서명"></canvas></div></div>
 <div class="sign-tools"><button type="button" id="clearSign">서명 지우기</button></div>
-<div class="approval"><span>위의 내용을 승인합니다.</span><div style="margin-top:10px">로봇특성화대학사업단장 최용훈 (인) <span class="draft">사업단 승인 전</span></div></div>
+<div class="official-approval"><span>위의 내용을 승인합니다.</span><span class="approval-name">로봇특성화대학사업단장 최용훈 (인) <span class="draft">사업단 승인 전</span></span></div>
 </main>
 <div id="status" role="status" class="status" aria-live="polite">원본 양식 12의 항목을 기준으로 작성한 검토용 서식입니다.</div>
 <script>
@@ -71,7 +77,7 @@ let drawn=false,pointer=false;
 function addRow(v={}){
  const tr=document.createElement('tr');
  for(const [name,type] of [['category','text'],['detail','text'],['amount','number'],['note','text']]){
-   const td=document.createElement('td'),inp=document.createElement('input');inp.type=type;inp.dataset.field=name;inp.value=v[name]||'';inp.setAttribute('aria-label',{'category':'비목 또는 세목','detail':'예산 세부 내역','amount':'금액 원','note':'비고'}[name]);if(name==='amount'){inp.min='0';inp.step='1';inp.addEventListener('input',total);}td.append(inp);tr.append(td);
+   const td=document.createElement('td'),inp=document.createElement('input');inp.type=type;inp.dataset.field=name;inp.value=v[name]||'';inp.setAttribute('aria-label',{'category':'비목 또는 세목','detail':'예산 세부 내역','amount':'금액 원','note':'비고'}[name]);if(name==='amount'){inp.min='0';inp.step='1';inp.addEventListener('input',total);}if(name==='amount')td.colSpan=2;td.append(inp);tr.append(td);
  }rowContainer.append(tr);total();
 }
 function rows(){return Array.from(rowContainer.querySelectorAll('tr')).map(tr=>Object.fromEntries([...tr.querySelectorAll('input')].map(el=>[el.dataset.field,el.value.trim()])))}
@@ -80,23 +86,27 @@ function total(){
  $('total').textContent=sum.toLocaleString('ko-KR');return sum;
 }
 function data(){return {eventName:$('eventName').value.trim(),startAt:$('startAt').value,endAt:$('endAt').value,venue:$('venue').value.trim(),details:$('details').value.trim(),requestDate:$('requestDate').value,applicant:$('applicant').value.trim(),budget:rows(),total:total(),signature:drawn?canvas.toDataURL('image/png'):''};}
-function load(d){for(const name of ['eventName','startAt','endAt','venue','details','requestDate','applicant'])$(name).value=d[name]||'';rowContainer.replaceChildren();for(const row of (Array.isArray(d.budget)?d.budget.slice(0,30):[]))addRow(row);if(!rowContainer.children.length)for(let i=0;i<4;i++)addRow();total();ctx.clearRect(0,0,canvas.width,canvas.height);drawn=false;if(typeof d.signature==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(d.signature)){const img=new Image();img.onload=()=>{ctx.drawImage(img,0,0,canvas.width,canvas.height);drawn=true;};img.src=d.signature;}}
+function load(d){for(const name of ['eventName','startAt','endAt','venue','details','requestDate','applicant'])$(name).value=d[name]||'';rowContainer.replaceChildren();for(const row of (Array.isArray(d.budget)?d.budget.slice(0,5):[]))addRow(row);while(rowContainer.children.length<5)addRow();total();ctx.clearRect(0,0,canvas.width,canvas.height);drawn=false;if(typeof d.signature==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(d.signature)){const img=new Image();img.onload=()=>{ctx.drawImage(img,0,0,canvas.width,canvas.height);drawn=true;};img.src=d.signature;}}
 function verify(){
  if(!$('eventName').value.trim()||!$('venue').value.trim()||!$('details').value.trim()||!$('applicant').value.trim()||!$('requestDate').value||!$('startAt').value||!$('endAt').value){$('status').textContent='행사명·일시·장소·내용·신청자·신청일을 입력하세요.';return false}
  if($('endAt').value<$('startAt').value){$('status').textContent='종료 일시는 시작 이후여야 합니다.';return false}
  for(const r of rows()){if(r.amount&&(Number(r.amount)<0||!Number.isSafeInteger(Number(r.amount)))){$('status').textContent='예산 금액은 0 이상의 정수로 입력하세요.';return false}if(r.amount&&!r.detail){$('status').textContent='예산 금액을 입력한 행은 세부 내역이 필요합니다.';return false}}
  return true;
 }
+
+function dateText(s){if(!s)return'';const p=String(s).slice(0,10).split('-');return p.length===3?p[0]+'년 '+Number(p[1])+'월 '+Number(p[2])+'일':'';}
+function printPeriod(){const a=$('startAt').value,b=$('endAt').value;if(!a||!b)return'';const day=s=>s.slice(0,10).replaceAll('-','.'),time=s=>s.slice(11,16);return a.slice(0,10)===b.slice(0,10)?day(a)+' '+time(a)+' ~ '+time(b):day(a)+' '+time(a)+' ~ '+day(b)+' '+time(b);}
+function syncOfficialPrint(){$('printPeriod').textContent=printPeriod();$('printRequestDate').textContent=dateText($('requestDate').value);}
 function save(){try{const str=JSON.stringify(data());localStorage.setItem(key,str);if(localStorage.getItem(key)!==str)throw Error('저장 검증 실패');$('status').textContent='작성 중 내용과 서명을 이 브라우저에 임시저장했습니다. 사업단 접수는 아직 이루어지지 않았습니다.';}catch(e){$('status').textContent='브라우저 임시저장에 실패했습니다.';}}
 function mark(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
 canvas.addEventListener('pointerdown',e=>{pointer=true;canvas.setPointerCapture(e.pointerId);const p=mark(e);ctx.strokeStyle='#172a39';ctx.lineWidth=2.2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+.01,p.y+.01);ctx.stroke();drawn=true});
 canvas.addEventListener('pointermove',e=>{if(!pointer)return;const p=mark(e);ctx.lineTo(p.x,p.y);ctx.stroke()});canvas.addEventListener('pointerup',()=>pointer=false);canvas.addEventListener('pointercancel',()=>pointer=false);
 $('clearSign').addEventListener('click',()=>{ctx.clearRect(0,0,canvas.width,canvas.height);drawn=false});
-$('addRow').addEventListener('click',()=>{if(rowContainer.children.length>=30){$('status').textContent='예산 내역은 최대 30행까지 입력할 수 있습니다.';return;}addRow();});$('deleteRow').addEventListener('click',()=>{if(rowContainer.children.length>1){rowContainer.lastElementChild.remove();total();}});
+
 $('save').addEventListener('click',save);
 $('print').addEventListener('click',()=>{if(!verify())return;if(!drawn){$('status').textContent='작성자 서명을 입력한 뒤 PDF를 저장하세요.';return;}window.print();});
 try{const s=localStorage.getItem(key);if(s)load(JSON.parse(s));else load({requestDate:new Date().toLocaleDateString('en-CA')});}catch(e){load({requestDate:new Date().toLocaleDateString('en-CA')})}
-window.addEventListener('beforeprint',()=>{for(const el of document.querySelectorAll('textarea'))el.style.height=Math.max(70,el.scrollHeight)+'px'});
+window.addEventListener('beforeprint',syncOfficialPrint);
 })();
 </script>
 </body></html>
