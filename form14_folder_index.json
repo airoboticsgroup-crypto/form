@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "owner": "ai.robot.kw@gmail.com",
+  "root": "1VV1j87ZYQBPa1MvLEDXYf9-odq7SnMdX",
+  "categoryFolders": {
+    "교과": "1P7V0y9Of76A7NBs8Rp4CMUNl4Ng0RsKW",
+    "비교과": "1Lka0QEm8GGgUEA6NKhvSzeXK041XhfcS",
+    "기타": "1LAQCboDgMNeKO7hD-H0YxlW_h5BxAeGj"
+  },
+  "folders": {
+    "교과": {
+      "최용훈": {
+        "교수폴더": "175RLXRIBV8Qn4oBpnkqB9AkTYpwigwjo",
+        "식대": "1CCNEj3W_Es9MztBbzQyQsZGwn4OAka1i",
+        "다과": "1UgAcWGhvHrtaeYh3EXkRqXIfdptxVw-A"
+      },
+      "조영진": {
+        "교수폴더": "1MOtJmmeW4glouxMZVQh1Z4J4GgPryJEs",
+        "식대": "1zcTYO2bGtiXYMVoV9CwFARsH8AQwUAaS",
+        "다과": "1EqkgH7K9CdP6VljKO1AtdpOjSTqRx95x"
+      },
+      "조민수": {
+        "교수폴더": "1PCZSqskFaa1aWt_HnmUkFm56EhNAO-pe",
+        "식대": "1vISd61U_S_gsvX4PbwmY9o-JcCqVg3oz",
+        "다과": "11kCxD4C8HkbmKDatzQM0jb0XIZkyM4cP"
+      },
+      "정문호": {
+        "교수폴더": "1h834vbJiwJPj3bpewPph3cTX6dnjhlIL",
+        "식대": "1NPmvzMhiWYckEUIfp42jXSjvz_F_OoEg",
+        "다과": "1RcfptaMpBP2xwGSo4QYoqYiExox0Pi4X"
+      },
+      "임동혁": {
+        "교수폴더": "1L-KTdVXRN5qJJ1inFPnRJjm_jLSFrAMN",
+        "식대": "1y0zbslaFIe6SKGUePsVsm6gM8D-jMtwU",
+        "다과": "126e4qUGoFmBvU4ExafeV3I1urW7P_jpb"
+      },
+      "이윤구": {
+        "교수폴더": "1JEi8aEwdQ3hKKeuDyDIBHYO41R3KJdhL",
+        "식대": "1EYjNKr8seNbaOQwKbali6Y9NK5AoelmC",
+        "다과": "1CgnfwE3SORN8WxdMcBSjyn3E8vbOJdWa"
+      },
+      "이예솝": {
+        "교수폴더": "1Y0yzd3cQLxuF2GFXQ1iRFCjSs2zvNp8p",
+        "식대": "1Z0VDaQ2Ubry_9QcMGmz7Q_GhsCHAFlSh",
+        "다과": "1w-912wE38SAtr_dptEF5cdD9Uwjalx9B"
+      },
+      "이상민": {
+        "교수폴더": "13_pOwxycS3hpDHtcHjXCsCURor2SW_sy",
+        "식대": "1zH-Cr8UmH2T4DpoGuXJQo9YqqJ88Mdkj",
+        "다과": "1Mh2xLA7OzrkH1nj0rHJjkU2wnMJmbvje"
+      }
+    },
+    "비교과": {},
+    "기타": {}
+  }
+}
