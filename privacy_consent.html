@@ -226,6 +226,7 @@ h1{font-size:23px;letter-spacing:-.045em;text-align:center;margin:18px 0 18px;co
   if(!validEndpoint()){event.preventDefault();report('현재 자동접수 서버 연결 전입니다. 관리자 배포가 완료된 뒤 제출할 수 있습니다.',true);return;}
   if(!drawn){event.preventDefault();report('자필서명을 입력하세요.',true);return;}
   if(!form.reportValidity()){event.preventDefault();report('필수항목과 동의 여부를 확인하세요.',true);return;}
+  if(form.querySelector('input[name="collectConsent"]:checked')?.value!=='동의함' || form.querySelector('input[name="shareConsent"]:checked')?.value!=='동의함'){event.preventDefault();report('동의하지 않음을 선택한 경우, 동의서 PDF 제출은 진행할 수 없습니다.',true);return;}
   if(!byId('submissionId').value)byId('submissionId').value=makeId();
   byId('signatureData').value=canvas.toDataURL('image/png');
   syncPrint();form.action=F15_UPLOAD_URL;
@@ -239,6 +240,7 @@ h1{font-size:23px;letter-spacing:-.045em;text-align:center;margin:18px 0 18px;co
  byId('printForm').addEventListener('click',()=>{
   if(!form.reportValidity()){report('필수 항목과 동의 여부를 모두 입력하세요.',true);return;}
   if(!drawn){report('서명란에 자필서명을 입력하세요.',true);canvas.focus();return;}
+  if(form.querySelector('input[name="collectConsent"]:checked')?.value!=='동의함' || form.querySelector('input[name="shareConsent"]:checked')?.value!=='동의함'){report('동의하지 않음을 선택한 경우, 동의서 인쇄는 진행할 수 없습니다.',true);return;}
   syncPrint();report('인쇄 창에서 대상 프린터로 “PDF로 저장”을 선택하세요.');
   window.print();
  });
