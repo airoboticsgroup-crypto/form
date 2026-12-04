@@ -66,7 +66,7 @@ textarea{resize:vertical;min-height:115px;line-height:1.5}
 <p class="official-attachment">※ 첨부 : 결과보고서, 참석자 명단, 항목별 관련 증빙자료 등</p>
 <p class="official-declare">위와 같이 결과보고서를 제출하오니 승인하여 주시기 바랍니다.</p>
 <div class="official-date"><input class="on-screen-field" id="requestDate" type="date" aria-label="보고일"><span class="print-field" id="printRequestDate"></span></div>
-<div class="official-applicant"><span>로봇특성화대학사업단 참여교직원:</span><input id="applicant" type="text" maxlength="100" aria-label="작성자 이름"><span>(인)</span><div class="sigbox"><canvas id="signature" width="408" height="132" aria-label="작성자 서명"></canvas></div></div>
+<div class="official-applicant"><span>로봇특성화대학사업단 참여교직원:</span><input id="applicant" type="text" maxlength="100" aria-label="작성자 이름"><span>(인)</span><div class="sigbox" data-signed="false"><canvas id="signature" width="408" height="132" aria-label="작성자 서명 입력칸"></canvas><span class="signature-guide" aria-hidden="true">여기에 서명하세요</span></div></div>
 <div class="sign-tools"><button type="button" id="clearSign">서명 지우기</button></div>
 <div class="official-approval"><span>위의 내용을 승인합니다.</span><span class="approval-name">로봇특성화대학사업단장 최용훈 (인) <span class="draft">사업단 승인 전</span></span></div>
 </main>
@@ -74,11 +74,11 @@ textarea{resize:vertical;min-height:115px;line-height:1.5}
 <script>
 (function(){
 'use strict';
-const $=id=>document.getElementById(id),key='airobotics.form13.event.report.draft.v1',source='airobotics.form12.event.draft.v1',canvas=$('signature'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id),key='airobotics.form13.event.report.draft.v1',source='airobotics.form12.event.draft.v1',canvas=$('signature'),ctx=canvas.getContext('2d'),signatureBox=canvas.closest('.sigbox');
 let hasSignature=false,painting=false;
 const fields=['eventName','startAt','endAt','venue','attendeeCount','reportContent','requestDate','applicant'];
 function data(){return {...Object.fromEntries(fields.map(id=>[id,$(id).value.trim()])),signature:hasSignature?canvas.toDataURL('image/png'):''}}
-function fill(d){for(const id of fields)if(d[id]!=null)$(id).value=d[id];ctx.clearRect(0,0,canvas.width,canvas.height);hasSignature=false;if(typeof d.signature==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(d.signature)){const img=new Image();img.onload=()=>{ctx.drawImage(img,0,0,canvas.width,canvas.height);hasSignature=true;};img.src=d.signature;}}
+function fill(d){for(const id of fields)if(d[id]!=null)$(id).value=d[id];ctx.clearRect(0,0,canvas.width,canvas.height);hasSignature=false;signatureBox.dataset.signed='false';if(typeof d.signature==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(d.signature)){const img=new Image();img.onload=()=>{ctx.drawImage(img,0,0,canvas.width,canvas.height);hasSignature=true;signatureBox.dataset.signed='true';};img.src=d.signature;}}
 function validate(){
  if(!$('eventName').value.trim()||!$('startAt').value||!$('endAt').value||!$('venue').value.trim()||!$('reportContent').value.trim()||!$('attendeeCount').value||!$('requestDate').value||!$('applicant').value.trim()){$('status').textContent='행사명·일시·장소·참석인원·행사내용·보고일·작성자를 입력하세요.';return false}
  if($('endAt').value<$('startAt').value){$('status').textContent='종료일시는 시작 이후여야 합니다.';return false}
@@ -108,9 +108,9 @@ async function setPhoto(n,file){
 }
 for(let n=1;n<=2;n++)$('photo'+n).addEventListener('change',e=>setPhoto(n,e.target.files?.[0]));
 function point(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
-canvas.addEventListener('pointerdown',e=>{painting=true;canvas.setPointerCapture(e.pointerId);const p=point(e);ctx.strokeStyle='#172a39';ctx.lineWidth=2.2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+.01,p.y+.01);ctx.stroke();hasSignature=true});
+canvas.addEventListener('pointerdown',e=>{painting=true;canvas.setPointerCapture(e.pointerId);const p=point(e);ctx.strokeStyle='#172a39';ctx.lineWidth=2.2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+.01,p.y+.01);ctx.stroke();hasSignature=true;signatureBox.dataset.signed='true'});
 canvas.addEventListener('pointermove',e=>{if(!painting)return;const p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke()});canvas.addEventListener('pointerup',()=>painting=false);canvas.addEventListener('pointercancel',()=>painting=false);
-$('clearSign').addEventListener('click',()=>{ctx.clearRect(0,0,canvas.width,canvas.height);hasSignature=false});
+$('clearSign').addEventListener('click',()=>{ctx.clearRect(0,0,canvas.width,canvas.height);hasSignature=false;signatureBox.dataset.signed='false'});
 $('load12').addEventListener('click',()=>{if(confirm('행사명·일시·장소·신청자 정보가 양식 12의 값으로 바뀝니다. 진행하시겠습니까?'))read12()});
 $('save').addEventListener('click',save);
 $('print').addEventListener('click',()=>{if(!validate())return;if(!hasSignature){$('status').textContent='작성자 서명을 입력한 뒤 PDF를 저장하세요.';return}window.print()});
