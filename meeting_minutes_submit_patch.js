@@ -7,7 +7,7 @@
  */
 (() => {
   'use strict';
-  const F14_WEB_APP_URL = '여기에_신규_양식14_웹앱_EXEC_URL_입력';
+  const F14_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwd3l5KjYmrwdbzscXGAke1nTZJ1TqCnONhL-GfZB2DKTCmeNDnSFSXRvZi29Ip54iSUQ/exec';
   const F14_RESULT_TYPE = 'F14_SUBMIT_RESULT';
   const $ = id => document.getElementById(id);
   const form = $('minutesForm');
