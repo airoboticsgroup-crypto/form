@@ -53,7 +53,7 @@ canvas{width:100%;height:66px;touch-action:none;background:white}
 <body>
 <header class="top"><strong>양식 12 · 행사 개최 신청서</strong><div class="actions"><a class="act" href="./index.html">서식 목록으로 돌아가기</a></div></header>
 <div hidden aria-hidden="true"><button type="button" id="save">임시저장</button><button type="button" id="print">검토용 PDF 저장</button></div>
-<p class="note">현재 양식 12는 <b>사업단 자동접수 서버 연결 전</b>입니다. 작성 내용과 서명은 브라우저에 임시 보관할 수 있으며, 서버 연결 후 ‘저장 및 제출’을 사용할 수 있습니다.</p>
+<p class="note">현재 양식 12는 <b>사업단 자동접수 서버 연결 전</b>입니다. 작성 내용과 서명은 이 브라우저에 자동 임시저장됩니다. 서버 연결 후 ‘저장 및 제출’을 사용할 수 있습니다.</p>
 <main class="paper official-paper" id="paper">
 <img class="official-header" src="./assets/official_hwp_header.svg" alt="광운대학교 · 로봇특성화대학사업단" width="567" height="53">
 <div class="attachment-line"><strong>첨부</strong><span>양식 12. 행사 개최 신청서</span></div>
@@ -123,6 +123,13 @@ $('reset').addEventListener('click',()=>{
  load({requestDate:new Date().toLocaleDateString('en-CA')});
  $('status').textContent='다시 작성할 수 있도록 내용을 초기화했습니다.';
 });
+// 작성 내용과 서명을 브라우저에 자동 임시저장합니다. 접수 완료를 의미하지 않습니다.
+let autoDraftTimer=0;
+function autoDraft(){clearTimeout(autoDraftTimer);autoDraftTimer=setTimeout(save,850);}
+$('paper').addEventListener('input',autoDraft);
+$('paper').addEventListener('change',autoDraft);
+canvas.addEventListener('pointerup',autoDraft);
+$('clearSign').addEventListener('click',autoDraft);
 try{const s=localStorage.getItem(key);if(s)load(JSON.parse(s));else load({requestDate:new Date().toLocaleDateString('en-CA')});}catch(e){load({requestDate:new Date().toLocaleDateString('en-CA')})}
 window.addEventListener('beforeprint',syncOfficialPrint);
 })();
