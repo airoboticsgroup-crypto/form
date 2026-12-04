@@ -75,7 +75,7 @@ canvas{width:100%;height:66px;touch-action:none;background:white}
 const $=id=>document.getElementById(id),key='airobotics.form12.event.draft.v1',rowContainer=$('budgetRows'),canvas=$('signature'),ctx=canvas.getContext('2d');
 let drawn=false,pointer=false;
 function addRow(v={}){
- const tr=document.createElement('tr');
+ const tr=document.createElement('tr');tr.className='budget-data';
  for(const [name,type] of [['category','text'],['detail','text'],['amount','number'],['note','text']]){
    const td=document.createElement('td'),inp=document.createElement('input');inp.type=type;inp.dataset.field=name;inp.value=v[name]||'';inp.setAttribute('aria-label',{'category':'비목 또는 세목','detail':'예산 세부 내역','amount':'금액 원','note':'비고'}[name]);if(name==='amount'){inp.min='0';inp.step='1';inp.addEventListener('input',total);}if(name==='amount')td.colSpan=2;td.append(inp);tr.append(td);
  }rowContainer.append(tr);total();
