@@ -1,124 +1,156 @@
 /**
- * 우선순위 9 · 양식 11: 야간 및 휴일 식대 업무일지 데이터 전용 접수
- * 개발 검증용 전용 프로젝트용 Code.gs. 기존 운영 프로젝트에 붙이지 마세요.
- * 현재 구글시트: 양식11_야간휴일식대_접수관리_개발검증
- * 개발본으로만 저장, 운영 배포 미실시.
+ * 우선순위 9 / 접속 양식11: 야간·휴일 식대 업무일지 전체 신청정보 취합
+ * 검증용 전용 Apps Script 소스: 실운영 프로젝트와 미연결
+ * nKURIS 입력항목을 추정·선별하지 않으며 신청서 전체 입력값을 행별 저장합니다.
  */
-const MEAL_DB = Object.freeze({
-  spreadsheetId: '1avfjr-80RVgd5z6M-lF_5ehFsdhHF64-cEEMmt4VB4s',
-  head: '접수현황',
-  rows: '식대내역',
-  mainHeader: ['접수번호','접수일시','업무구분','교과목·프로그램명','신청자','신청일','신청건수','신청합계(원)','처리상태','nKURIS 등록번호','nKURIS 등록일','담당자','검토메모','요청키','내용해시'],
-  itemHeader: ['접수번호','행번호','참여유형','성명','근무일시','업무내용','사용금액(원)']
+const MEAL_DB=Object.freeze({
+  spreadsheetId:'1avfjr-80RVgd5z6M-lF_5ehFsdhHF64-cEEMmt4VB4s',
+  sheetName:'신청서취합',
+  headers:['접수번호','접수일시','사업명','과제책임자','구분',
+    '교과목명 또는 비교과프로그램명','신청일','신청자 성명','신청자 서명 이미지',
+    '참여 유형','성명','근무일시','업무 내용','사용금액(원)',
+    '신청서 행번호','요청키','내용해시'],
+  project:'로봇특성화대학사업단',
+  principal:'사업단장 최용훈',
+  signatureFolderProperty:'MEAL_SIGNATURE_FOLDER_ID',
+  maxRowsPerApplication:30
 });
 
-function doGet() {
+/** 개발 프로젝트 소유자만 최초 1회 실행. 서명 폴더는 한 개만 만듭니다. */
+function MEAL_verifySetup(){
+  const owner=Session.getEffectiveUser().getEmail();
+  const actor=Session.getActiveUser().getEmail();
+  if(!owner||!actor||owner!==actor)throw Error('사업단 Apps Script 소유 계정에서 실행하세요.');
+  const book=SpreadsheetApp.openById(MEAL_DB.spreadsheetId);
+  mealSheet_(book);
+  const props=PropertiesService.getScriptProperties();
+  if(!props.getProperty(MEAL_DB.signatureFolderProperty)){
+    const folder=DriveApp.createFolder('양식11_야간휴일식대_신청자서명');
+    props.setProperty(MEAL_DB.signatureFolderProperty,folder.getId());
+  }
+  Logger.log('신청서 전체취합 데이터베이스 및 서명 폴더 확인 완료.');
+}
+
+function doGet(){
   return HtmlService.createHtmlOutputFromFile('MealData')
-    .setTitle('양식11 야간 및 휴일 식대 · 데이터 접수')
-    .addMetaTag('viewport','width=device-width,initial-scale=1')
+    .setTitle('양식11 야간·휴일 식대 업무일지 접수')
+    .addMetaTag('viewport','width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
-function MEAL_verifySetup() {
-  const book=SpreadsheetApp.openById(MEAL_DB.spreadsheetId);
-  mealSheets_(book);
-  Logger.log('접수관리 시트 연결 검증 완료: '+book.getUrl());
+function mealSheet_(book){
+  const sheet=book.getSheetByName(MEAL_DB.sheetName);
+  if(!sheet)throw Error('신청서취합 시트를 찾지 못했습니다.');
+  const headers=sheet.getRange(1,1,1,MEAL_DB.headers.length).getValues()[0];
+  if(headers.join('|')!==MEAL_DB.headers.join('|'))throw Error('신청서취합 머리글이 개발 코드와 일치하지 않습니다.');
+  return sheet;
 }
 
-function mealSheets_(book) {
-  const head=book.getSheetByName(MEAL_DB.head),rows=book.getSheetByName(MEAL_DB.rows);
-  if (!head||!rows) throw Error('접수현황 및 식대내역 시트를 확인하세요.');
-  if (head.getRange(1,1,1,MEAL_DB.mainHeader.length).getValues()[0].join('|')!==MEAL_DB.mainHeader.join('|') ||
-      rows.getRange(1,1,1,MEAL_DB.itemHeader.length).getValues()[0].join('|')!==MEAL_DB.itemHeader.join('|')) {
-    throw Error('접수관리 시트 머리글이 변경되었습니다. 개발 코드와 대조하세요.');
-  }
-  return {head,rows};
-}
-
-function submitMealData(raw) {
+function submitMealData(raw){
   const p=mealValidate_(raw);
   const hash=mealHash_(JSON.stringify(p));
   const lock=LockService.getScriptLock();
-  if(!lock.tryLock(25000))throw Error('접수가 몰리고 있습니다. 동일 화면에서 다시 제출해 주세요.');
-  try {
-    const sheets=mealSheets_(SpreadsheetApp.openById(MEAL_DB.spreadsheetId));
-    const head=sheets.head,items=sheets.rows;
-    const size=Math.max(0,head.getLastRow()-1);
-    let ix=0;
-    if(size){
-      const keys=head.getRange(2,14,size,1).getValues();
-      ix=keys.findIndex(r=>r[0]===p.requestKey);
-      if(ix>=0)ix+=2;
-      else ix=0;
+  if(!lock.tryLock(20000))throw Error('접수가 몰리고 있습니다. 잠시 후 동일 화면에서 재시도하세요.');
+  try{
+    const sheet=mealSheet_(SpreadsheetApp.openById(MEAL_DB.spreadsheetId));
+    const last=sheet.getLastRow();
+    const existing=last>1?sheet.getRange(2,16,last-1,1).getValues().findIndex(r=>r[0]===p.requestKey):-1;
+    if(existing>=0){
+      const row=existing+2;
+      if(String(sheet.getRange(row,17).getValue())!==hash)throw Error('동일 접수키에 다른 신청내용이 존재합니다. 관리자를 통해 확인하세요.');
+      return {receipt:String(sheet.getRange(row,1).getValue()),alreadySubmitted:true,
+        receivedAt:mealIso_(sheet.getRange(row,2).getValue())};
     }
-    let receipt,receivedAt,alreadySubmitted=!!ix;
-    if(ix) {
-      if(head.getRange(ix,15).getValue()!==hash)throw Error('동일 요청키에 다른 내용이 이미 등록되었습니다. 관리자에게 문의하세요.');
-      receipt=String(head.getRange(ix,1).getValue());
-      const d=head.getRange(ix,2).getValue();receivedAt=d instanceof Date?d:new Date(d);
-    }else{
-      receivedAt=new Date();
-      receipt='ML-'+Utilities.formatDate(receivedAt,'Asia/Seoul','yyyyMMdd')+'-'+p.requestKey.replace(/-/g,'').slice(0,16).toUpperCase();
-      const values=[
-        receipt,receivedAt,p.category,p.course,p.applicant,mealDate_(p.date),
-        p.rows.length,p.rows.reduce((sum,x)=>sum+x.amount,0),'접수',
-        '', '', '', '',p.requestKey,hash
-      ].map(mealSafeCell_);
-      const next=Math.max(2,head.getLastRow()+1);
-      if(next>head.getMaxRows())head.insertRowsAfter(head.getMaxRows(),100);
-      head.getRange(next,1,1,MEAL_DB.mainHeader.length).setValues([values]);
-      head.getRange(next,2).setNumberFormat('yyyy-mm-dd hh:mm');
-      head.getRange(next,6).setNumberFormat('yyyy-mm-dd');
-      head.getRange(next,8).setNumberFormat('#,##0');
-    }
-    // main 기록 후 중단된 경우 동일 요청으로 식대내역을 재시도해서 복구
-    const last=Math.max(0,items.getLastRow()-1);
-    const n=last?items.getRange(2,1,last,1).getValues().filter(row=>String(row[0])===receipt).length:0;
-    if(n===0){
-      const target=Math.max(2,items.getLastRow()+1),need=target+p.rows.length-1;
-      if(need>items.getMaxRows())items.insertRowsAfter(items.getMaxRows(),need-items.getMaxRows()+100);
-      const rows=p.rows.map((x,i)=>[
-        receipt,i+1,x.type,x.name,mealDateTime_(x.when),x.work,x.amount
-      ].map(mealSafeCell_));
-      items.getRange(target,1,rows.length,7).setValues(rows);
-      items.getRange(target,5,rows.length,1).setNumberFormat('yyyy-mm-dd hh:mm');
-      items.getRange(target,7,rows.length,1).setNumberFormat('#,##0');
-    }else if(n!==p.rows.length){
-      throw Error('식대내역이 일부만 기록되었습니다. 담당자가 확인해야 합니다.');
-    }
+    const now=new Date();
+    const receipt='ML-'+Utilities.formatDate(now,'Asia/Seoul','yyyyMMdd')+'-'+p.requestKey.replace(/-/g,'').slice(0,16).toUpperCase();
+    const signatureLink=mealStoreSignature_(receipt,p.signature);
+    const rows=p.rows.map((item,i)=>[
+      receipt,now,MEAL_DB.project,MEAL_DB.principal,p.category,p.course,
+      mealDate_(p.date),p.applicant,signatureLink,item.type,item.name,
+      mealDateTime_(item.when),item.work,item.amount,i+1,p.requestKey,hash
+    ].map(mealCell_));
+    const first=Math.max(2,sheet.getLastRow()+1);
+    const lastNeeded=first+rows.length-1;
+    if(lastNeeded>sheet.getMaxRows())sheet.insertRowsAfter(sheet.getMaxRows(),lastNeeded-sheet.getMaxRows()+50);
+    // 신청서의 모든 항목을 한 번에 기록. 신청당 여러 식대행은 공통항목을 반복 저장.
+    sheet.getRange(first,1,rows.length,MEAL_DB.headers.length).setValues(rows);
+    sheet.getRange(first,2,rows.length,1).setNumberFormat('yyyy-mm-dd hh:mm');
+    sheet.getRange(first,7,rows.length,1).setNumberFormat('yyyy-mm-dd');
+    sheet.getRange(first,12,rows.length,1).setNumberFormat('yyyy-mm-dd hh:mm');
+    sheet.getRange(first,14,rows.length,1).setNumberFormat('#,##0');
     SpreadsheetApp.flush();
-    return {receipt,receivedAt:receivedAt.toISOString(),alreadySubmitted};
+    return {receipt,receivedAt:now.toISOString(),alreadySubmitted:false};
   }finally{lock.releaseLock();}
 }
+
 function mealValidate_(raw){
-  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('식대 데이터가 올바르지 않습니다.');
-  if('signature' in raw||'files' in raw)throw Error('식대는 데이터만 접수합니다. 서명·첨부자료는 전송하지 마세요.');
-  const text=(v,label,max,required)=>{if(typeof v!=='string')throw Error(label+' 입력 오류');v=v.trim();if((required&&!v)||v.length>max)throw Error(label+'을 확인하세요.');return v;};
-  const p={requestKey:text(raw.requestKey,'요청키',40,true),category:text(raw.category,'업무구분',120,true),course:text(raw.course,'교과목·프로그램명',200,true),applicant:text(raw.applicant,'신청자',60,true),date:text(raw.date,'신청일',10,true)};
-  if(!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(p.requestKey))throw Error('요청키 오류: 새로고침 후 입력하세요.');
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('신청서 내용을 확인하세요.');
+  const text=(v,label,max,required)=>{
+    if(typeof v!=='string')throw Error(label+' 입력형식을 확인하세요.');
+    const value=v.trim();
+    if((required&&!value)||value.length>max)throw Error(label+'을 확인하세요.');
+    return value;
+  };
+  const p={
+    requestKey:text(raw.requestKey,'요청키',40,true),
+    category:text(raw.category,'구분',120,true),
+    course:text(raw.course,'교과목 또는 비교과프로그램명',200,true),
+    applicant:text(raw.applicant,'신청자 성명',60,true),
+    date:text(raw.date,'신청일',10,true)
+  };
+  if(!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(p.requestKey))
+    throw Error('요청키가 올바르지 않습니다. 새로고침 후 다시 작성하세요.');
   mealDate_(p.date);
-  if(!Array.isArray(raw.rows)||!raw.rows.length||raw.rows.length>30)throw Error('식대내역은 1~30건만 허용합니다.');
-  p.rows=raw.rows.map((x,i)=>{
-    if(!x||typeof x!=='object'||Array.isArray(x))throw Error('식대내역을 확인하세요.');
-    const row={type:text(x.type,'참여유형',20,true),name:text(x.name,'성명',60,true),when:text(x.when,'근무일시',16,true),work:text(x.work,'업무내용',1000,true),amount:Number(x.amount)};
-    if(!['참여교원','사업단소속교직원','학생TA'].includes(row.type))throw Error('참여유형을 확인하세요.');
-    mealDateTime_(row.when);
-    if(!Number.isSafeInteger(row.amount)||row.amount<1||row.amount>30000)throw Error((i+1)+'행 금액은 1~30,000원이어야 합니다.');
-    return row;
+  if(!Array.isArray(raw.rows)||raw.rows.length<1||raw.rows.length>MEAL_DB.maxRowsPerApplication)
+    throw Error('식대 내역은 1~30행이어야 합니다.');
+  p.rows=raw.rows.map((r,i)=>{
+    if(!r||typeof r!=='object'||Array.isArray(r))throw Error('식대내역을 확인하세요.');
+    const x={type:text(r.type,'참여 유형',30,true),name:text(r.name,'성명',60,true),
+      when:text(r.when,'근무일시',16,true),work:text(r.work,'업무내용',1000,true),amount:Number(r.amount)};
+    if(!['참여교원','사업단소속교직원','학생TA'].includes(x.type))
+      throw Error((i+1)+'행 참여유형을 확인하세요.');
+    mealDateTime_(x.when);
+    if(!Number.isSafeInteger(x.amount)||x.amount<1||x.amount>30000||r.amount==='')throw Error((i+1)+'행 금액은 1원~30,000원입니다.');
+    return x;
   });
+  // 원본 신청서의 '신청자 서명' 항목도 보존하되 서명 미등록 시 빈칸 처리.
+  const sign=raw.signature===undefined?'':String(raw.signature);
+  if(sign){
+    if(!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(sign)||sign.length>900000)
+      throw Error('신청자 서명 이미지는 PNG 형식이어야 합니다.');
+    const bytes=Utilities.base64Decode(sign.slice(sign.indexOf(',')+1));
+    if(bytes.length>650000||bytes.length<8||Array.from(bytes.slice(0,8)).map(x=>x&255).join(',')!=='137,80,78,71,13,10,26,10')
+      throw Error('서명 이미지가 올바르지 않습니다.');
+    p.signature=sign;
+  }else p.signature='';
   return p;
+}
+
+function mealStoreSignature_(receipt,signature){
+  if(!signature)return '';
+  const folderId=PropertiesService.getScriptProperties().getProperty(MEAL_DB.signatureFolderProperty);
+  if(!folderId)throw Error('관리자가 서명 저장폴더를 설정해야 합니다.');
+  const folder=DriveApp.getFolderById(folderId),name=receipt+'_서명.png';
+  const old=folder.getFilesByName(name);
+  if(old.hasNext())return old.next().getUrl();
+  const blob=Utilities.newBlob(Utilities.base64Decode(signature.split(',')[1]),'image/png',name);
+  return folder.createFile(blob).getUrl();
 }
 function mealDate_(v){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(v))throw Error('신청일을 확인하세요.');
-  const d=new Date(v+'T00:00:00+09:00');
-  if(isNaN(d.getTime())||Utilities.formatDate(d,'Asia/Seoul','yyyy-MM-dd')!==v)throw Error('신청일이 유효하지 않습니다.');
-  return d;
+  const date=new Date(v+'T00:00:00+09:00');
+  if(isNaN(date.getTime())||Utilities.formatDate(date,'Asia/Seoul','yyyy-MM-dd')!==v)throw Error('올바른 신청일을 입력하세요.');
+  return date;
 }
 function mealDateTime_(v){
   if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v))throw Error('근무일시를 확인하세요.');
-  const d=new Date(v+':00+09:00');
-  if(isNaN(d.getTime())||Utilities.formatDate(d,'Asia/Seoul',"yyyy-MM-dd'T'HH:mm")!==v)throw Error('근무일시가 유효하지 않습니다.');
-  return d;
+  const date=new Date(v+':00+09:00');
+  if(isNaN(date.getTime())||Utilities.formatDate(date,'Asia/Seoul',"yyyy-MM-dd'T'HH:mm")!==v)throw Error('올바른 근무일시를 입력하세요.');
+  return date;
 }
-function mealSafeCell_(v){return typeof v==='string' && /^[=+@-]/.test(v)?"'"+v:v;}
-function mealHash_(s){return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,s).map(b=>('0'+(b&255).toString(16)).slice(-2)).join('');}
+function mealCell_(v){return typeof v==='string'&&/^[=+@-]/.test(v)?"'"+v:v;}
+function mealIso_(v){const d=v instanceof Date?v:new Date(v);return isNaN(d.getTime())?String(v):d.toISOString();}
+function mealHash_(text){
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,text)
+    .map(x=>('0'+(x&255).toString(16)).slice(-2)).join('');
+}
