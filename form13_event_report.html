@@ -39,12 +39,43 @@ textarea{resize:vertical;min-height:115px;line-height:1.5}
 <style>
 .official-paper .print-field{display:none}
 .official-paper .official-table .official-period{font-size:7.9pt;line-height:1.2;word-break:keep-all}
+.f13-connect{max-width:210mm;margin:12px auto;border:1px solid #cbdad9;border-radius:8px;background:white;padding:15px 17px;font-size:13px}
+.f13-flow{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin-bottom:12px}
+.f13-flow span{display:inline-flex;align-items:center;gap:6px;color:#365869;font-size:12px}
+.f13-flow b{background:#e7f0ef;color:#196761;width:22px;height:22px;display:inline-grid;place-items:center;border-radius:50%;font-size:12px}
+.f13-controls,.f13-submit{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.f13-controls label,.f13-submit label{display:flex;flex-direction:column;gap:4px;min-width:180px;flex:1;font-weight:650}
+.f13-connect input[type=text],.f13-connect input[type=file]{width:100%;font-size:12px;padding:7px 9px;border:1px solid #c9d6dc;background:#fff;border-radius:5px}
+.f13-controls button,.f13-submit button{margin:0;white-space:nowrap}
+.f13-submit{border-top:1px solid #e4ecee;margin-top:12px;padding-top:12px}
+.f13-server-status{font-size:12px;margin-top:10px;color:#305d51}
+.f13-connect button:disabled{opacity:.5;cursor:not-allowed}
+.official-paper .official-applicant .f13-stamp-slot{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 25mm;width:25mm;height:13mm;vertical-align:middle}
+.official-paper .official-applicant .f13-stamp-slot .f13-in-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#111;font-size:10pt;z-index:0}
+.official-paper .official-applicant .f13-stamp-slot .sigbox{position:absolute;inset:0;width:100%!important;height:100%!important;margin:0!important;padding:0!important;box-sizing:border-box;background:transparent!important;z-index:1}
+.official-paper .official-applicant .f13-stamp-slot canvas{position:relative;width:100%;height:100%;background:transparent!important;z-index:2}
+.official-paper .official-applicant .f13-stamp-slot .signature-guide{display:none!important}
+@media(max-width:720px){.f13-connect{margin:10px 8px}.f13-controls button,.f13-submit button{width:100%}}
+@media print{.f13-connect{display:none!important}.official-paper .official-applicant .f13-stamp-slot .sigbox{border:0!important}}
 @media print{.official-paper .print-field{display:inline!important}.official-paper .on-screen-field{display:none!important}}
 </style>
 </head>
 <body>
-<header class="top"><strong>양식 13 · 행사 개최 결과보고서</strong><div class="actions"><a class="act" href="./index.html">서식 목록</a><a class="act" href="./form12_event_application.html">양식 12 신청서</a><button type="button" id="load12">양식 12 임시저장 불러오기</button><button type="button" id="save">임시저장</button><button type="button" class="primary" id="print">검토용 PDF 저장</button></div></header>
-<p class="note"><b>개발검증 화면.</b> 양식 12의 자동입력은 현재 브라우저의 임시저장 자료에 한정됩니다. 사진은 이 화면에서만 미리보기·인쇄되며 브라우저 임시저장에는 포함되지 않습니다. 사업단 공용 접수, 증빙 업로드, 사업단장 승인 서명은 아직 연동되지 않았습니다.</p>
+<header class="top"><strong>양식 13 · 행사 개최 결과보고서</strong><div class="actions"><a class="act" href="./index.html">서식 목록</a><a class="act" href="./form12_event_application.html">양식 12 신청서</a><button type="button" id="load12">이 브라우저의 양식 12 임시저장</button><button type="button" id="save">임시저장</button><button type="button" class="primary" id="print">검토용 PDF 저장</button></div></header>
+<p class="note">행사 결과보고서는 양식 12 접수번호로 신청 정보를 불러와 작성합니다. 행사 사진과 증빙 PDF는 최종 제출 시 양식 13 Drive 폴더로 전송되며, <b>사업단장 서명은 관리자 승인 후 최종 PDF에 반영됩니다.</b> 접수 서버 배포 전에는 임시저장·PDF 미리보기만 가능합니다.</p>
+<section class="f13-connect no-print" aria-label="양식 12 접수정보 불러오기와 결과보고서 제출">
+  <div class="f13-flow"><span><b>1</b> 양식 12 접수정보 불러오기</span><span><b>2</b> 결과·사진·증빙 작성</span><span><b>3</b> 저장 및 제출 → 사업단 승인</span></div>
+  <div class="f13-controls">
+    <label>양식 12 접수번호<input id="f13SourceReceipt" type="text" autocomplete="off" placeholder="F12-... 접수번호" maxlength="75"></label>
+    <label>양식 12 신청자 성명<input id="f13SourceApplicant" type="text" autocomplete="off" placeholder="신청자 이름" maxlength="100"></label>
+    <button type="button" id="f13Load" disabled>접수정보 불러오기</button>
+  </div>
+  <div class="f13-submit">
+    <label>증빙자료 PDF (선택, 최대 3MB)<input type="file" id="f13Evidence" accept=".pdf,application/pdf"></label>
+    <button type="button" class="primary" id="f13Submit" disabled>저장 및 제출</button>
+  </div>
+  <div id="f13ServerStatus" role="status" aria-live="polite" class="f13-server-status">양식 13 전용 접수 서버 연결 전입니다.</div>
+</section>
 <main class="paper official-paper">
 <img class="official-header" src="./assets/official_hwp_header.svg" alt="광운대학교 · 로봇특성화대학사업단" width="567" height="53">
 <div class="attachment-line"><strong>첨부</strong><span>양식 13. 행사 개최 결과보고서</span></div>
@@ -66,7 +97,7 @@ textarea{resize:vertical;min-height:115px;line-height:1.5}
 <p class="official-attachment">※ 첨부 : 결과보고서, 참석자 명단, 항목별 관련 증빙자료 등</p>
 <p class="official-declare">위와 같이 결과보고서를 제출하오니 승인하여 주시기 바랍니다.</p>
 <div class="official-date"><input class="on-screen-field" id="requestDate" type="date" aria-label="보고일"><span class="print-field" id="printRequestDate"></span></div>
-<div class="official-applicant"><span>로봇특성화대학사업단 참여교직원:</span><input id="applicant" type="text" maxlength="100" aria-label="작성자 이름"><span>(인)</span><div class="sigbox" data-signed="false"><canvas id="signature" width="408" height="132" aria-label="작성자 서명 입력칸"></canvas><span class="signature-guide" aria-hidden="true">여기에 서명하세요</span></div></div>
+<div class="official-applicant"><span>로봇특성화대학사업단 참여교직원:</span><input id="applicant" type="text" maxlength="100" aria-label="작성자 이름"><span class="f13-stamp-slot"><span class="f13-in-text">(인)</span><div class="sigbox" data-signed="false"><canvas id="signature" width="408" height="132" aria-label="(인) 위치에 작성자 서명"></canvas><span class="signature-guide" aria-hidden="true">여기에 서명하세요</span></div></span></div>
 <div class="sign-tools"><button type="button" id="clearSign">서명 지우기</button></div>
 <div class="official-approval"><span>위의 내용을 승인합니다.</span><span class="approval-name">로봇특성화대학사업단장 최용훈 (인) <span class="draft">사업단 승인 전</span></span></div>
 </main>
@@ -118,4 +149,4 @@ try{const s=localStorage.getItem(key);if(s)fill(JSON.parse(s));else read12();}ca
 if(!$('requestDate').value)$('requestDate').value=new Date().toLocaleDateString('en-CA');
 window.addEventListener('beforeprint',syncOfficialPrint);
 })();
-</script></body></html>
+</script><script src="./form13_submit.js"></script></body></html>
