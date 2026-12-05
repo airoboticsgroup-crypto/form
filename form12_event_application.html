@@ -60,7 +60,7 @@ canvas{width:100%;height:66px;touch-action:none;background:white}
 <body>
 <header class="top"><strong>양식 12 · 행사 개최 신청서</strong><div class="actions"><a class="act" href="./index.html">서식 목록으로 돌아가기</a></div></header>
 <div hidden aria-hidden="true"><button type="button" id="save">임시저장</button><button type="button" id="print">검토용 PDF 저장</button></div>
-<p class="note">양식 12는 <b>서명 포함 PDF 저장이 필요한 서식</b>입니다. 현재 접수 서버 배포 전이므로 작성 내용과 서명은 브라우저에 임시저장되며, 서버 연결 후 ‘저장 및 제출’로 PDF를 접수합니다.</p>
+<p class="note">양식 12는 <b>서명 포함 PDF 저장이 필요한 서식</b>입니다. 신청 내용을 작성하고 신청자 서명 후 ‘저장 및 제출’을 누르세요. 새 탭에 접수 결과가 표시됩니다. 작성 중 내용은 이 브라우저에 임시저장됩니다.</p>
 <main class="paper official-paper" id="paper">
 <img class="official-header" src="./assets/official_hwp_header.svg" alt="광운대학교 · 로봇특성화대학사업단" width="567" height="53">
 <div class="attachment-line"><strong>첨부</strong><span>양식 12. 행사 개최 신청서</span></div>
@@ -87,11 +87,11 @@ canvas{width:100%;height:66px;touch-action:none;background:white}
  <button type="button" id="reset" class="reset-action"><span aria-hidden="true">↻</span> 다시 작성</button>
  <button type="button" id="submit" class="primary" disabled aria-disabled="true" title="양식 12 접수 서버 연결 전입니다">저장 및 제출</button>
 </div>
-<div id="status" role="status" class="status no-print" aria-live="polite">사업단 PDF 접수 서버 연결 전입니다. 배포 후 저장 및 제출이 활성화됩니다.</div>
+<div id="status" role="status" class="status no-print" aria-live="polite">신청 내용을 입력하고 서명한 뒤 ‘저장 및 제출’을 누르세요. 새 탭에서 접수번호와 완료 여부를 확인하세요.</div>
 <script>
 (function(){
 'use strict';
-const F12_WEB_APP_URL = ''; // 신규 프로젝트 "양식12_행사개최신청서_자동접수" 배포 /exec 주소
+const F12_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbz3saeznN9S9tOSsD363WKriGZhzMfs0OC2AaezamsHT88tYy4TmQEGnvZ4d8DEIJAJFw/exec'; // 양식12_행사개최신청서_자동접수 배포 /exec 주소
 const $=id=>document.getElementById(id),key='airobotics.form12.event.draft.v1',rowContainer=$('budgetRows'),canvas=$('signature'),ctx=canvas.getContext('2d'),signatureBox=canvas.closest('.sigbox');
 let drawn=false,pointer=false;
 function addRow(v={}){
@@ -132,7 +132,7 @@ $('reset').addEventListener('click',()=>{
  load({requestDate:new Date().toLocaleDateString('en-CA')});
  $('status').textContent='다시 작성할 수 있도록 내용을 초기화했습니다.';
 });
-// 서버 URL을 배포하기 전에는 PDF 접수 버튼을 비활성화해 잘못된 제출 완료 표시를 방지합니다.
+// 웹 앱 URL이 설정된 경우에만 제출 버튼을 활성화합니다.
 const F12_submitBtn=$('submit');
 const F12_serverReady=/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(F12_WEB_APP_URL);
 let F12_pendingReceipt='',F12_lastPayloadHash='',F12_posting=false;
