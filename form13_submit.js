@@ -99,6 +99,9 @@ function receipt(){
 submit.addEventListener('click',async()=>{
  if(!ready||busy)return;
  try{valid();}catch(e){say(e.message,true);return;}
+ const resultWindow=window.open('about:blank','f13_submit_result');
+ if(!resultWindow){say('팝업이 차단되었습니다. 이 사이트의 새 창 열기를 허용한 뒤 다시 제출하세요.',true);return;}
+ let posted=false;
  busy=true;submit.disabled=true;say('사진·증빙자료를 준비하고 있습니다.');
  try{
   const [photo1,photo2,evidence]=await Promise.all([
@@ -106,13 +109,13 @@ submit.addEventListener('click',async()=>{
   ]);
   const fields=['eventName','startAt','endAt','venue','attendeeCount','reportContent','requestDate','applicant'];
   const payload={formVersion:1,receipt:receipt(),f12Receipt:get('f13SourceReceipt'),...Object.fromEntries(fields.map(id=>[id,get(id)])),photo1,photo2,evidence,signature:$('signature').toDataURL('image/png')};
-  const form=document.createElement('form');form.method='POST';form.action=F13_WEB_APP_URL;form.target='_blank';
+  const form=document.createElement('form');form.method='POST';form.action=F13_WEB_APP_URL;form.target='f13_submit_result';
   const hidden=document.createElement('input');hidden.type='hidden';hidden.name='payload';hidden.value=JSON.stringify(payload);form.append(hidden);
   document.body.append(form);
-  try{form.submit();say('새 탭에서 접수 완료와 접수번호를 확인하세요. 이 메시지만으로 제출이 완료된 것은 아닙니다.');}
+  try{form.submit();posted=true;say('새 탭에서 접수 완료와 접수번호를 확인하세요. 이 메시지만으로 제출이 완료된 것은 아닙니다.');}
   finally{form.remove();}
  }catch(e){say(e.message||'제출 준비 중 오류가 발생했습니다.',true);}
- finally{busy=false;submit.disabled=false;}
+ finally{if(!posted&&resultWindow&&!resultWindow.closed)resultWindow.close();busy=false;submit.disabled=false;}
 });
 const qs=new URLSearchParams(location.search),prior=qs.get('f12');
 if(prior&&/^F12-[0-9a-f-]{15,50}$/i.test(prior))$('f13SourceReceipt').value=prior;
