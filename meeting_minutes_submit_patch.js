@@ -53,7 +53,9 @@
   addInputRow('expenseType', '지출구분', expense);
 
   const note = document.querySelector('.test-note');
-  if (note) note.textContent = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(F14_WEB_APP_URL)
+  if (note) note.textContent = ccTestMode
+    ? '사업비 집행 TEST에서는 이 화면에서 서버로 직접 제출하지 않습니다. PDF로 저장 후 해당 집행건에 첨부하세요.'
+    : /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(F14_WEB_APP_URL)
     ? '작성자 서명 후 하단의 「저장 및 제출」을 누르면 회의록 PDF가 사업단 Drive에 자동 저장됩니다. 영수증은 별도 폴더에 제출하세요.'
     : '사업단 PDF 자동접수 서버는 아직 연결 전입니다. 기존 PDF 저장·인쇄 기능은 사용할 수 있습니다.';
 
@@ -83,7 +85,7 @@
       $('courseName').value = course;
     }
     if (professorName) $('professorName').value = professorName;
-    if (/^\\d{1,10}$/.test(fee) && Number(fee)<=1000000000) $('meetingFee').value=fee;
+    if (/^\d{1,10}$/.test(fee) && Number(fee)<=1000000000) $('meetingFee').value=fee;
     const guidance = document.createElement('div');
     guidance.className='test-note no-print';
     guidance.style.cssText='background:#fff3d6;color:#76551e;border:1px solid #e4c479;border-radius:6px;padding:10px;margin:12px 0';
