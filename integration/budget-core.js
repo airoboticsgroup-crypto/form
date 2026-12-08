@@ -34,8 +34,8 @@ const BusinessBudgetCore = (() => {
     if (known.has(exact)) return exact;
     const v=compact(label);
     if (!v) return null;
-    if (/교육교과TA인건비|교과TA인건비/.test(v)) return BUDGET.TA_COURSE;
-    if (/교육실습TA인건비|실습TA인건비/.test(v)) return BUDGET.TA_PRACTICE;
+    if (/교육교과ta인건비|교과ta인건비/.test(v)) return BUDGET.TA_COURSE;
+    if (/교육실습ta인건비|실습ta인건비/.test(v)) return BUDGET.TA_PRACTICE;
     if (v.startsWith("연구장비구입및임차")) return BUDGET.EQUIPMENT;
     if (v==="재료비") return BUDGET.MATERIAL;
     if (v==="출장비") return BUDGET.TRAVEL;
