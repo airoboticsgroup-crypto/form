@@ -3,6 +3,8 @@ const assert = require("node:assert/strict");
 const B = require("./budget-core.js");
 const A = "TEST-CP-001",C="TEST-CP-002";
 assert.equal(B.canonicalCode("회의비"),"MEETING");
+assert.equal(B.canonicalCode("교육(교과) TA 인건비"),"TA_COURSE");
+assert.equal(B.canonicalCode("교육(실습)TA 인건비"),"TA_PRACTICE");
 assert.equal(B.canonicalCode("소프트웨어활용비"),"SOFTWARE");
 assert.equal(B.canonicalCode("소프트웨어사용비"),"SOFTWARE");
 assert.equal(B.canonicalCode("외부전문가 활용비(특강·자문·원고비 등)"),"EXTERNAL_EXPERT");
