@@ -9,6 +9,7 @@
   'use strict';
   const F14_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwd3l5KjYmrwdbzscXGAke1nTZJ1TqCnONhL-GfZB2DKTCmeNDnSFSXRvZi29Ip54iSUQ/exec';
   const F14_RESULT_TYPE = 'F14_SUBMIT_RESULT';
+  const ccTestMode = new URLSearchParams(location.search).get('cc_test') === '1';
   const $ = id => document.getElementById(id);
   const form = $('minutesForm');
   const btn = $('submitBtn');
@@ -70,6 +71,26 @@
     } catch(err) {}
   };
   loadExtras();
+  // 교과목 집행 TEST에서 연 회의록만 사전 입력합니다. 민감한 접속키나 지출 토큰은 전달하지 않습니다.
+  if (ccTestMode) {
+    const param = new URLSearchParams(location.search);
+    const course = String(param.get('courseName') || '').slice(0,150);
+    const professorName = String(param.get('professorName') || '').slice(0,100);
+    const fee = String(param.get('meetingFee') || '');
+    if (course) {
+      const category = form.querySelector('input[name="meetingCategory"][value="기업협업교과목"]');
+      if (category) { category.checked = true; category.dispatchEvent(new Event('change',{bubbles:true})); }
+      $('courseName').value = course;
+    }
+    if (professorName) $('professorName').value = professorName;
+    if (/^\\d{1,10}$/.test(fee) && Number(fee)<=1000000000) $('meetingFee').value=fee;
+    const guidance = document.createElement('div');
+    guidance.className='test-note no-print';
+    guidance.style.cssText='background:#fff3d6;color:#76551e;border:1px solid #e4c479;border-radius:6px;padding:10px;margin:12px 0';
+    guidance.textContent='사업비 집행 TEST: 회의 일시와 세부 내용을 작성한 뒤 「PDF로 저장」을 사용하고, 이전 화면에서 이 집행건의 「양식 14 회의록」 요청으로 파일을 제출하세요. 이 화면의 서버 제출 기능은 비활성화되어 있습니다.';
+    const sheet = document.querySelector('.sheet');
+    if (sheet) sheet.prepend(guidance);
+  }
   $('saveDraftBtn')?.addEventListener('click', saveExtras);
   $('loadDraftBtn')?.addEventListener('click', () => { setTimeout(loadExtras, 0); });
   form.addEventListener('input', event => { if (extraIds.includes(event.target.id)) saveExtras(); });
@@ -83,11 +104,11 @@
   document.body.appendChild(iframe);
 
   const configured = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(F14_WEB_APP_URL);
-  btn.textContent = configured ? '저장 및 제출' : '저장 및 제출 (서버 연결 필요)';
-  btn.title = configured ? '서명 PDF를 사업단 Drive에 저장합니다.' : '새로 배포한 양식14 웹앱 URL을 스크립트에 입력하세요.';
-  btn.disabled = !configured;
-  btn.setAttribute('aria-disabled', String(!configured));
-  if (!configured) return;
+  btn.textContent = ccTestMode ? 'TEST: 직접 서버 제출 불가' : (configured ? '저장 및 제출' : '저장 및 제출 (서버 연결 필요)');
+  btn.title = ccTestMode ? 'TEST에서는 PDF로 저장 후 해당 집행건에 별도 제출하세요.' : (configured ? '서명 PDF를 사업단 Drive에 저장합니다.' : '새로 배포한 양식14 웹앱 URL을 스크립트에 입력하세요.');
+  btn.disabled = !configured || ccTestMode;
+  btn.setAttribute('aria-disabled', String(!configured || ccTestMode));
+  if (!configured || ccTestMode) return;
 
   const report = (text, isError=false) => {
     status.textContent=text;
