@@ -43,7 +43,7 @@ const rpc=(name,arg)=>new Promise((resolve,reject)=>{
   // 입력내용은 기존 임시저장 기능으로만 보관합니다. 서명 이미지는 저장하지 않습니다.
   save();message('사업단으로 전송 중입니다. 다음 화면에 접수번호가 나와야 접수 완료입니다.');
   const form=document.createElement('form');form.method='POST';form.action=FAST_URL;form.target='_top';form.acceptCharset='UTF-8';form.hidden=true;
-  const field=document.createElement('textarea');field.name='fastRequest';field.value=JSON.stringify({version:1,operation:'submit',payload:arg});form.append(field);document.body.append(form);form.submit();
+  const field=document.createElement('textarea');field.name='fastRequest';field.value=JSON.stringify({version:1,operation:'submit',payload:arg,businessYear:new URLSearchParams(location.search).get('businessYear')==='2027'?'2027':''});form.append(field);document.body.append(form);form.submit();
   // 정상 POST 화면 전환까지 대기합니다. 실패하면 같은 요청키로 재시도합니다.
   setTimeout(()=>{if(form.isConnected)form.remove();reject(Error('접수 결과를 확인하지 못했습니다. 관리자에게 접수 여부를 확인하거나 같은 내용으로 다시 제출하세요.'));},180000);
  }catch(e){reject(e);}
