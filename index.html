@@ -100,7 +100,7 @@ function makeProfessorFlow(items) {
   {title:'3. 기타 업무',steps:[['독립 서식',[7,9,14,11]]]}
  ];
  const used=new Set(groups.flatMap(g=>g.steps.flatMap(s=>s[1].map(n=>'양식 '+n))));
- const extra=items.filter(r=>!used.has(r.number));
+ const extra=items.filter(r=>!used.has(r.number)&&!['양식 12','양식 13'].includes(r.number));
  function row(r,standalone){
    const a=el('div','prof-flow-form'), entry=r.roles['교수'];
    const name=(standalone&&r.number==='양식 14')?'단독 회의록':r.name;
