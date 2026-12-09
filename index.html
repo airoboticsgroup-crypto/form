@@ -49,6 +49,7 @@ header{padding:16px 0 18px}main{padding-top:22px!important;padding-bottom:22px!i
 .professor-login-test .faculty-test-link{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;min-width:168px;padding:10px 14px;background:#193c60;border-radius:9px;color:#fff;font-size:14px;font-weight:700;text-decoration:none}
 .professor-login-test .faculty-test-link:hover{background:#275784}
 @media(max-width:700px){.professor-login-test{flex-direction:column;align-items:stretch}.professor-login-test .faculty-test-link{width:100%}}
+.admin-duty-table{min-width:850px}.admin-duty-table .col-a{width:65px}.admin-duty-table .col-b{width:24%}.admin-duty-table .col-c{width:255px}.admin-duty-table .admin-duty{font-size:12px;line-height:1.5;color:var(--muted);word-break:keep-all}.admin-panel .admin-duty-table th:nth-child(3){padding-left:14px}.admin-panel .admin-duty-table td:nth-child(4) .all-muted{display:inline-block;line-height:1.4}
 </style>
 </head>
 <body><header><div class="wrap"><h1>로봇특성화대학사업단 서식자동화시스템</h1><p>사용자별 서식을 확인하거나 전체 서식 목록에서 검색하세요.</p></div></header><main class="wrap">
@@ -78,10 +79,10 @@ function renderForms(){
 
  if(admin){
   const section=el('section','admin-panel');section.style.maxWidth='none';
-  section.append(el('h2','','양식별 관리자 바로가기'));
+  section.append(el('h2','','양식별 관리자 바로가기'));section.append(el('p','page-note','2027년 운영 기준: 교과목·프로그램별 자료 취합을 기본으로 하며, 집행액 확인·증빙 분류·보완 요청은 직원이 직접 처리합니다. 자동연동과 PDF 발급은 검증 완료된 기능만 사용합니다.'));
   const wrap=el('div','table-scroll'),table=el('table','form-list'),head=el('thead'),headers=el('tr');
-  for(const name of ['번호','서식명','관리자 접속']){const th=el('th','',name);th.setAttribute('scope','col');headers.append(th);}
-  head.append(headers);table.classList.add('admin-table');const cg=el('colgroup');for(const c of ['col-a','col-b','col-c']){cg.append(el('col',c));}table.append(cg);table.append(head);const body=el('tbody');
+  for(const name of ['번호','서식명','업무설명','관리자 접속']){const th=el('th','',name);th.setAttribute('scope','col');headers.append(th);}
+  head.append(headers);table.classList.add('admin-table','admin-duty-table');const cg=el('colgroup');for(const c of ['col-a','col-b','col-duty','col-c']){cg.append(el('col',c));}table.append(cg);table.append(head);const body=el('tbody');
   const links={
     '양식 1':[{url:'https://docs.google.com/spreadsheets/d/15qPQ06_5Sa6z4O41F3Ykcqcbh-jWqzYSZerST5k8QII/edit#gid=262500126',label:'신청서 처리'},{url:'https://script.google.com/macros/s/AKfycbz9vxE2nLYTTMJTIh27Wy7HDM3DDDw_PN1ZtH_AEcNLSTK0_Aj1hbaLNdLlTnbTMMh5/exec',label:'교과 개발운영 관리'}],
     '양식 2':[{url:'https://docs.google.com/spreadsheets/d/1GpLKo5NAVm3_ZVCDuE8JIJhLToovGL-jg3k8gQH9fdM/edit#gid=35943186',label:'신청서 처리'},{url:'https://script.google.com/macros/s/AKfycbzK28FaMtt6b5tVWD_JpvT4_3-6WYdg8Dh1pZWGnziIcm8O0ZBaW5BTLqX2nLtkEoU-/exec',label:'비교과 개발운영 관리'}],
@@ -99,9 +100,10 @@ function renderForms(){
     '양식 14':{url:'https://docs.google.com/spreadsheets/d/1uvReFrRGwa0f9_Uw4uJG1G9w8RpwM9xCZB6oPQC41NA/edit',label:'회의록 관리 (교과·비교과·기타 / 식대·다과)'},
     '양식 15':{url:'https://drive.google.com/drive/folders/1qxfFfaTwqEJBSN75PcotlcnUfiex7VnD',label:'개인정보 이용 동의서 관리 폴더'}
   };
+  const duties={"양식 1":"교과목별 신청 확인·수정·단장 서명·최종 PDF 보관. 2027년 TA 인건비 제외.","양식 2":"프로그램별 신청 확인·수정·단장 서명·최종 PDF 보관.","양식 3":"계획서 기본정보 확인, 실제 집행금액·결과·증빙 검토 후 제출.","양식 4":"계획서 기본정보 확인, 실제 집행금액·참여실적·증빙 검토 후 제출.","양식 5":"잔디 접수 후 증빙 확인. 해당 교과목·프로그램 폴더에 직접 취합.","양식 6":"잔디 접수 후 지급내역·증빙 확인. 해당 교과목·프로그램 폴더에 직접 취합.","양식 7":"TA 추천서 별도 접수·취합. 기존 TA 시스템에서 관리.","양식 8":"교육TA·실습TA 활동일지 확인, 서명·PDF 처리.","양식 9":"출장 신청·증빙 확인. 해당 교과목·프로그램은 직원이 분류.","양식 10":"재료비 신청·서명·증빙 확인. 해당 교과목·프로그램은 직원이 분류.","양식 11":"야간·휴일 식대 업무일지 접수 및 집계 확인.","양식 12":"행사 신청서 접수·검토 및 PDF 확인.","양식 13":"행사 결과보고서·첨부자료 확인 및 보관.","양식 14":"교과·비교과별 반복 접수 확인. PDF·증빙·연결번호 확인, 실제 집행금액은 직원 확인. 단독 회의록 별도 관리.","양식 15":"개인정보 이용 동의서 접수 확인 및 권한 제한 폴더 보관."};
   for(const r of formRows.filter(x=>/^양식 [0-9]+$/.test(x.number))){
    const tr=el('tr'),entry=links[r.number],cell=el('td');
-   tr.append(el('td','',r.number),el('td','',r.name));
+   tr.append(el('td','',r.number),el('td','',r.name),el('td','admin-duty',duties[r.number]||''));
    if(entry){const options=Array.isArray(entry)?entry:[entry];const actions=el('div','admin-action-links'+(r.number==='양식 12'?' form12-admin-links':''));for(const opt of options){const link=el('a','open',opt.label);link.href=opt.url;link.target='_blank';link.rel='noopener noreferrer';actions.append(link);}cell.append(actions);}
    else if(['양식 5','양식 6','양식 7'].includes(r.number))cell.append(el('span','all-muted','기존 사업단 서식'));
    else cell.append(el('span','all-muted','관리자 링크 준비 중'));
