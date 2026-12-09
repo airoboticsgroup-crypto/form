@@ -27,7 +27,6 @@
 <header><div class="wrap"><div><h1>2027년도 교수 업무</h1><p>로봇특성화대학사업단 서식자동화시스템</p></div><a class="back" href="./index.html">서식목록으로</a></div></header>
 <main class="wrap">
 <p class="preview-note">메뉴 검토용 · 현재 버튼은 기존 서식에 연결되어 있습니다. 2027년도 학교 이메일 인증 및 신청 건 자동연동 검증 전이므로 실제 업무 제출은 기존 운영 사이트를 이용하세요.</p>
-<div class="list-tools"><label class="sr-only" for="form-search">서식 검색</label><input id="form-search" type="search" placeholder="서식번호·서식명 검색"><span id="list-status" role="status" aria-live="polite"></span></div>
 <div class="professor-flow">
 <section class="prof-flow-section"><h2>1. 교과개발</h2><div class="prof-flow-grid"><div class="prof-flow-step"><h3>① 계획서 작성</h3><div class="prof-flow-forms"><div class="prof-flow-form" data-number="양식 1" data-search="양식 1 기업협업교과 개발운영계획서 교수 서명 선택 → 사업단 접수 → 사업단 기안 → 교무처 발송"><div class="prof-flow-name"><span class="prof-flow-number">양식 1</span><span>기업협업교과 개발운영계획서</span></div><div class="prof-flow-actions"><a class="open" href="./courseplan-fast.html" target="_blank" rel="noopener noreferrer">계획서 작성</a></div></div></div></div>
 <div class="prof-flow-step"><h3>② 사업비 집행</h3><div class="prof-flow-forms"><div class="prof-flow-form" data-number="양식 5" data-search="양식 5 전문가활용 신청서 "><div class="prof-flow-name"><span class="prof-flow-number">양식 5</span><span>전문가활용 신청서</span><span class="privacy-mark" title="개인정보 포함 서식"><span aria-hidden="true">&#128274;&#65038;</span> 개인정보</span></div><div class="prof-flow-actions"><a class="open" href="https://drive.google.com/drive/folders/1XKyiPXKMT--x9UR8trUZRlv_zoFmNvQ0?usp=sharing" target="_blank" rel="noopener noreferrer">사업단서식</a></div></div>
@@ -49,30 +48,6 @@
 <div class="prof-flow-form" data-number="양식 11" data-search="양식 11 야간 및 휴일 식대 업무일지 야간·휴일 식대 업무일지 작성 · 구글시트 관리자(취합·통계) · 신규 데이터 접수 서버 미배포"><div class="prof-flow-name"><span class="prof-flow-number">양식 11</span><span>야간 및 휴일 식대 업무일지</span></div><div class="prof-flow-actions"><a class="open" href="./meal.html" target="_blank" rel="noopener noreferrer">야간·휴일 식대 업무일지</a></div></div>
 <div class="prof-flow-form" data-number="양식 15" data-search="양식 15 개인정보 이용 동의서 "><div class="prof-flow-name"><span class="prof-flow-number">양식 15</span><span>개인정보 이용 동의서</span></div><div class="prof-flow-actions"><a class="open" href="./privacy_consent.html" target="_blank" rel="noopener noreferrer">동의서 작성</a></div></div>
 <div class="prof-flow-form" data-number="ETC" data-search="ETC 연구실 인턴일지 "><div class="prof-flow-name"><span class="prof-flow-number">ETC</span><span>연구실 인턴일지</span></div><div class="prof-flow-actions"><a class="open" href="https://docs.google.com/spreadsheets/d/1-t7ctHytawDDJOpJMfXorkr_mW5PMqUllADLm60K_xs/edit?gid=865748120#gid=865748120" target="_blank" rel="noopener noreferrer">확인용 구글시트</a></div></div></div></div></div></section>
-</div><p id="empty" class="empty" hidden>해당 서식이 없습니다.</p></main>
+</div></main>
 <footer><div class="wrap"><p class="contact"><span class="ico" aria-hidden="true">⚠️</span>시스템 오류시 서식 제출: <a href="https://drive.google.com/drive/folders/1XKyiPXKMT--x9UR8trUZRlv_zoFmNvQ0?usp=sharing" target="_blank" rel="noopener noreferrer">사업단 서식 드라이브</a>에서 서식을 내려받아 작성·서명 후 잔디/메일전송</p><p class="contact backup"><span class="ico" aria-hidden="true">✉️</span>사업단 메일 <a href="mailto:ai.robot.kw@gmail.com">ai.robot.kw@gmail.com</a></p><p class="contact backup"><span class="ico" aria-hidden="true">🛠️</span>시스템 문의: <a href="mailto:airobotics.group@gmail.com">airobotics.group@gmail.com</a></p></div></footer>
-<script>
-'use strict';
-const search=document.getElementById('form-search'), status=document.getElementById('list-status'), empty=document.getElementById('empty');
-function normalize(s){return String(s||'').trim().toLocaleLowerCase('ko');}
-function refresh(){
- const q=normalize(search.value), matched=new Set();
- for(const section of document.querySelectorAll('.prof-flow-section')){
-   let sectionVisible=false;
-   for(const step of section.querySelectorAll('.prof-flow-step')){
-     let stepVisible=false;
-     for(const row of step.querySelectorAll('.prof-flow-form')){
-       const show=normalize(row.dataset.search).includes(q);
-       row.hidden=!show;
-       if(show){matched.add(row.dataset.number);stepVisible=true;}
-     }
-     step.hidden=!stepVisible;
-     if(stepVisible)sectionVisible=true;
-   }
-   section.hidden=!sectionVisible;
- }
- status.textContent=(q?'검색 ':'표시 ')+matched.size+'건';
- empty.hidden=matched.size!==0;
-}
-search.addEventListener('input',refresh);refresh();
-</script></body></html>
+</body></html>
