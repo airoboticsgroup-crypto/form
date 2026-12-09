@@ -97,7 +97,7 @@ function makeProfessorFlow(items) {
  const groups=[
   {title:'1. 교과개발',steps:[['① 계획서 작성',[1]],['② 사업비 집행',[5,6,9,10,14]],['③ 결과보고서 작성',[3]]]},
   {title:'2. 비교과프로그램',steps:[['① 계획서 작성',[2]],['② 사업비 집행',[5,6,9,10,14]],['③ 결과보고서 작성',[4]]]},
-  {title:'3. 기타 업무',steps:[['독립 서식',[7,9,14,11]]]}
+  {title:'3. 기타 업무',steps:[['독립 서식',[7,9,14,11,15]]]}
  ];
  const used=new Set(groups.flatMap(g=>g.steps.flatMap(s=>s[1].map(n=>'양식 '+n))));
  const extra=items.filter(r=>!used.has(r.number)&&!['양식 12','양식 13'].includes(r.number));
@@ -163,7 +163,7 @@ function renderForms(){
   utr.append(utd,ltd);const utb=el('tbody');utb.append(utr);ut.append(utb);unified.append(ut);out.append(unified);
   return;
  }
- const q=document.querySelector('#form-search').value.trim().toLocaleLowerCase('ko');const role={student:'학생',professor:'교수',staff:'직원'}[view];const items=formRows.filter(r=>(!role||r.roles[role])&&(r.number+' '+r.name+' '+(r.description||'')).toLocaleLowerCase('ko').includes(q));
+ const q=document.querySelector('#form-search').value.trim().toLocaleLowerCase('ko');const role={student:'학생',professor:'교수',staff:'직원'}[view];const source=view==='professor'?formRows.filter(r=>!['양식 12','양식 13'].includes(r.number)).map(r=>r.number==='양식 15'?{...r,roles:{...r.roles,'교수':r.roles['학생']}}:r):formRows;const items=source.filter(r=>(!role||r.roles[role])&&(r.number+' '+r.name+' '+(r.description||'')).toLocaleLowerCase('ko').includes(q));
  document.querySelector('#list-status').textContent=(q?'검색 ':'표시 ')+items.length+'건';
  if(!items.length){out.append(el('p','empty','해당 서식이 없습니다.'));return;}out.append(view==='professor'?makeProfessorFlow(items):makeFormTable(items));
 }
