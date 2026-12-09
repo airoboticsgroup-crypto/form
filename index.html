@@ -49,25 +49,6 @@ header{padding:16px 0 18px}main{padding-top:22px!important;padding-bottom:22px!i
 .professor-login-test .faculty-test-link{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;min-width:168px;padding:10px 14px;background:#193c60;border-radius:9px;color:#fff;font-size:14px;font-weight:700;text-decoration:none}
 .professor-login-test .faculty-test-link:hover{background:#275784}
 @media(max-width:700px){.professor-login-test{flex-direction:column;align-items:stretch}.professor-login-test .faculty-test-link{width:100%}}
-
-/* 교수용 탭의 업무 순서만 재구성. 기존 서식·연결주소는 그대로 유지. */
-.professor-flow{display:grid;gap:16px}
-.prof-flow-section{border:1px solid var(--line);background:#fff;border-radius:10px;overflow:hidden}
-.prof-flow-section h2{margin:0;background:#E6EDF4;color:var(--navy);font-size:16px;padding:10px 14px}
-.prof-flow-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr);gap:0}
-.prof-flow-step{min-width:0;padding:10px 14px}
-.prof-flow-step+.prof-flow-step{border-left:1px solid var(--line)}
-.prof-flow-step h3{font-size:14px;color:var(--navy);margin:0 0 8px}
-.prof-flow-forms{display:grid;gap:5px}
-.prof-flow-form{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;border-top:1px solid var(--line);padding:6px 0;font-size:13px}
-.prof-flow-name{display:flex;align-items:baseline;gap:6px;min-width:0}
-.prof-flow-number{font-size:11px;white-space:nowrap;color:var(--muted)}
-.prof-flow-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
-.prof-flow-actions .open{padding:3px 8px;font-size:12px;white-space:normal}
-.prof-flow-grid-independent{grid-template-columns:1fr}
-.prof-flow-grid-independent .prof-flow-forms{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
-@media(max-width:900px){.prof-flow-grid{grid-template-columns:1fr}.prof-flow-step+.prof-flow-step{border-left:0;border-top:1px solid var(--line)}.prof-flow-grid-independent .prof-flow-forms{grid-template-columns:1fr}}
-
 </style>
 </head>
 <body><header><div class="wrap"><h1>로봇특성화대학사업단 서식자동화시스템</h1><p>사용자별 서식을 확인하거나 전체 서식 목록에서 검색하세요.</p></div></header><main class="wrap">
@@ -91,35 +72,6 @@ function makeFormTable(items){
  for(const row of items){const tr=el('tr'),nameCell=el('td');nameCell.textContent=row.name;if(row.description)nameCell.append(el('small','row-description',row.description));tr.append(el('td','',row.number),nameCell);
   for(const role of roles){const td=el('td'),entry=row.roles[role];if(!entry)td.append(el('span','placeholder','—'));else if(Array.isArray(entry.links)){const links=el('div','ta-staff-links');for(const item of entry.links){if(!item.url)continue;const link=el('a','open',item.label);link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';links.append(link);}td.append(links);}else if(entry.note)td.append(el('span','placeholder',entry.label));else if(!entry.url)td.append(el('span','placeholder','링크 미등록'));else{const link=el('a','open',entry.label);link.href=entry.url;link.target='_blank';link.rel='noopener noreferrer';td.append(link);}tr.append(td);}body.append(tr);
  }table.append(body);wrap.append(table);return wrap;
-}
-function makeProfessorFlow(items) {
- const out=el('div','professor-flow'), byNumber=new Map(items.map(r=>[r.number,r]));
- const groups=[
-  {title:'1. 교과개발',steps:[['① 계획서 작성',[1]],['② 사업비 집행',[5,6,9,10,14]],['③ 결과보고서 작성',[3]]]},
-  {title:'2. 비교과프로그램',steps:[['① 계획서 작성',[2]],['② 사업비 집행',[5,6,9,10,14]],['③ 결과보고서 작성',[4]]]},
-  {title:'3. 기타 업무',steps:[['독립 서식',[7,9,14,11,15]]]}
- ];
- const used=new Set(groups.flatMap(g=>g.steps.flatMap(s=>s[1].map(n=>'양식 '+n))));
- const extra=items.filter(r=>!used.has(r.number)&&!['양식 12','양식 13'].includes(r.number));
- function row(r,standalone){
-   const a=el('div','prof-flow-form'), entry=r.roles['교수'];
-   const name=(standalone&&r.number==='양식 14')?'단독 회의록':r.name;
-   const label=el('div','prof-flow-name');label.append(el('span','prof-flow-number',r.number),el('span','',name));a.append(label);
-   const links=Array.isArray(entry.links)?entry.links:[entry];
-   const actions=el('div','prof-flow-actions');
-   for(const item of links){if(item.url&&!item.note){const l=el('a','open',item.label);l.href=item.url;l.target='_blank';l.rel='noopener noreferrer';actions.append(l);}else if(item.label)actions.append(el('span','placeholder',item.label));}
-   a.append(actions);return a;
- }
- function section(title,steps,standalone){
-  const sec=el('section','prof-flow-section'),grid=el('div','prof-flow-grid'+(standalone?' prof-flow-grid-independent':''));
-  sec.append(el('h2','',title));
-  for(const [label,records] of steps){if(!records.length)continue;const panel=el('div','prof-flow-step');panel.append(el('h3','',label));const list=el('div','prof-flow-forms');for(const record of records)list.append(row(record,standalone));panel.append(list);grid.append(panel);}
-  if(!grid.childElementCount)return;
-  sec.append(grid);out.append(sec);
- }
- for(const g of groups){section(g.title,g.steps.map(([name,ids])=>[name,ids.map(n=>byNumber.get('양식 '+n)).filter(Boolean)]),g.steps.length===1);}
- if(extra.length)section('기존 기타 서식',[['기타 등록 서식',extra]],true);
- return out;
 }
 function renderForms(){
  const out=document.querySelector('#form-list');out.replaceChildren();const admin=view==='admin';document.querySelector('#form-tools').hidden=admin;
@@ -163,9 +115,9 @@ function renderForms(){
   utr.append(utd,ltd);const utb=el('tbody');utb.append(utr);ut.append(utb);unified.append(ut);out.append(unified);
   return;
  }
- const q=document.querySelector('#form-search').value.trim().toLocaleLowerCase('ko');const role={student:'학생',professor:'교수',staff:'직원'}[view];const source=view==='professor'?formRows.filter(r=>!['양식 12','양식 13'].includes(r.number)).map(r=>r.number==='양식 15'?{...r,roles:{...r.roles,'교수':r.roles['학생']}}:r):formRows;const items=source.filter(r=>(!role||r.roles[role])&&(r.number+' '+r.name+' '+(r.description||'')).toLocaleLowerCase('ko').includes(q));
+ const q=document.querySelector('#form-search').value.trim().toLocaleLowerCase('ko');const role={student:'학생',professor:'교수',staff:'직원'}[view];const items=formRows.filter(r=>(!role||r.roles[role])&&(r.number+' '+r.name+' '+(r.description||'')).toLocaleLowerCase('ko').includes(q));
  document.querySelector('#list-status').textContent=(q?'검색 ':'표시 ')+items.length+'건';
- if(!items.length){out.append(el('p','empty','해당 서식이 없습니다.'));return;}out.append(view==='professor'?makeProfessorFlow(items):makeFormTable(items));
+ if(!items.length){out.append(el('p','empty','해당 서식이 없습니다.'));return;}out.append(makeFormTable(items));
 }
 function setView(next){view=next;for(const id of ['all','student','professor','staff','admin'])document.querySelector('#view-'+id).setAttribute('aria-selected',String(id===next));renderForms();}
 for(const id of ['all','student','professor','staff','admin'])document.querySelector('#view-'+id).addEventListener('click',()=>setView(id));
