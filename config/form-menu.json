@@ -76,7 +76,7 @@
       "process": "전문가 활용",
       "roles": {
         "교수": {
-          "url": "https://drive.google.com/drive/folders/1XKyiPXKMT--x9UR8trUZRlv_zoFmNvQ0?usp=sharing",
+          "url": "https://drive.google.com/file/d/1wbsY0n6cYUyWTe0kr3S9lWLPrlcWFRSP/view",
           "label": "사업단서식"
         },
         "직원": {
@@ -85,7 +85,7 @@
           "note": true
         },
         "학생": {
-          "url": "https://drive.google.com/drive/folders/1XKyiPXKMT--x9UR8trUZRlv_zoFmNvQ0?usp=sharing",
+          "url": "https://drive.google.com/file/d/1wbsY0n6cYUyWTe0kr3S9lWLPrlcWFRSP/view",
           "label": "사업단서식"
         }
       }
@@ -96,7 +96,7 @@
       "process": "원고료",
       "roles": {
         "교수": {
-          "url": "https://drive.google.com/drive/folders/1XKyiPXKMT--x9UR8trUZRlv_zoFmNvQ0?usp=sharing",
+          "url": "https://drive.google.com/file/d/1wbsY0n6cYUyWTe0kr3S9lWLPrlcWFRSP/view",
           "label": "사업단서식"
         },
         "직원": {
@@ -112,7 +112,7 @@
       "process": "TA 추천·활동",
       "roles": {
         "교수": {
-          "url": "https://drive.google.com/drive/folders/1XKyiPXKMT--x9UR8trUZRlv_zoFmNvQ0?usp=sharing",
+          "url": "https://drive.google.com/file/d/1wbsY0n6cYUyWTe0kr3S9lWLPrlcWFRSP/view",
           "label": "사업단서식"
         },
         "직원": {
@@ -205,8 +205,7 @@
             }
           ]
         }
-      },
-      "description": "신규 접수 미배포"
+      }
     },
     {
       "number": "양식 12",
@@ -221,8 +220,7 @@
           "url": "./form12_event_application.html",
           "label": "행사 신청서 작성"
         }
-      },
-      "description": "접수·승인 연동 전"
+      }
     },
     {
       "number": "양식 13",
@@ -237,8 +235,7 @@
           "url": "./form13_event_report.html",
           "label": "행사 결과보고서 작성"
         }
-      },
-      "description": "접수·승인 연동 전"
+      }
     },
     {
       "number": "양식 14",
