@@ -9,7 +9,7 @@
   'use strict';
   const F14_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwd3l5KjYmrwdbzscXGAke1nTZJ1TqCnONhL-GfZB2DKTCmeNDnSFSXRvZi29Ip54iSUQ/exec';
   const F14_RESULT_TYPE = 'F14_SUBMIT_RESULT';
-  const F14_SERVER_VERSION = 'F14-STANDALONE-20261211-R1';
+  const F14_SERVER_VERSION = 'F14-STANDALONE-20261211-R2';
   const ccTestMode = new URLSearchParams(location.search).get('cc_test') === '1';
   const $ = id => document.getElementById(id);
   const form = $('minutesForm');
@@ -170,8 +170,6 @@
     if (text('meetingFee')!=='' && (!/^\d+$/.test(text('meetingFee')) || Number(text('meetingFee'))>1000000000)) return report('회의비 금액을 확인하세요.',true),false;
     if (Number(text('meetingFee')||0)>0&&!text('expenseType')) return report('지출구분(식대/다과)을 선택하세요.',true),false;
     if (!collectAttendees().length) return report('회의 참석자를 한 명 이상 입력하세요.',true),false;
-    if (!text('writerName')) return report('작성자 성명을 입력하세요.',true),false;
-    if ($('writerSignBox').dataset.signed!=='true') return report('작성자 서명을 입력하세요.',true),false;
     return true;
   }
   function mkReceipt() {
@@ -191,7 +189,7 @@
       let programType=selectValue('programType');
       if(programType==='기타')programType+=' ('+text('programTypeOther')+')';
       pendingPayload={
-        version:'2',submissionId:mkReceipt(),website:'',
+        version:'3',submissionId:mkReceipt(),website:'',
         meetingCategory:category,
         categoryOther:category==='그 외 기타'?text('categoryOther'):'',
         courseName:category==='기업협업교과목'?text('courseName'):'',
@@ -200,8 +198,7 @@
         professorName:text('professorName'),expenseType:text('expenseType'),
         meetingAt:text('meetingAt'),meetingFee:text('meetingFee'),
         meetingLocation:text('meetingLocation'),meetingPurpose:text('meetingPurpose'),
-        meetingContent:text('meetingContent'),attendeesJson:JSON.stringify(collectAttendees()),
-        writerName:text('writerName'),signatureData:canvas.toDataURL('image/png')
+        meetingContent:text('meetingContent'),attendeesJson:JSON.stringify(collectAttendees())
       };
     }
     attemptNonce=crypto.randomUUID().replace(/-/g,'');
@@ -216,9 +213,8 @@
   });
   const isGoogleOrigin=origin=>origin==='https://script.google.com'||/^https:\/\/[a-z0-9.-]+\.googleusercontent\.com$/.test(origin);
   // 기존 HTML의 다시 작성 확인·초기화가 성공한 경우만 처리한다.
-  reset.addEventListener('click',()=>{
+  form.addEventListener('f14:reset',()=>{
     if(inFlight)return;
-    if(form.querySelector('#writerName')?.value||$('writerSignBox')?.dataset.signed==='true')return;
     clearTimeout(timeoutId);completed=false;submissionId='';attemptNonce='';pendingPayload=null;
     freeze(false);
     for(const id of extraIds)$(id).value='';
