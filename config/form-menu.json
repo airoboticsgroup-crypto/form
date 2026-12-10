@@ -76,7 +76,7 @@
       "process": "전문가 활용",
       "roles": {
         "교수": {
-          "url": "https://drive.google.com/file/d/1wbsY0n6cYUyWTe0kr3S9lWLPrlcWFRSP/view",
+          "url": "https://drive.google.com/file/d/1wbsY0n6cYUyWTe0kr3S9lWLPrlcWFRSP/preview",
           "label": "사업단서식"
         },
         "직원": {
@@ -85,7 +85,7 @@
           "note": true
         },
         "학생": {
-          "url": "https://drive.google.com/file/d/1wbsY0n6cYUyWTe0kr3S9lWLPrlcWFRSP/view",
+          "url": "https://drive.google.com/file/d/1wbsY0n6cYUyWTe0kr3S9lWLPrlcWFRSP/preview",
           "label": "사업단서식"
         }
       }
@@ -96,7 +96,7 @@
       "process": "원고료",
       "roles": {
         "교수": {
-          "url": "https://drive.google.com/file/d/1wbsY0n6cYUyWTe0kr3S9lWLPrlcWFRSP/view",
+          "url": "https://drive.google.com/file/d/1wbsY0n6cYUyWTe0kr3S9lWLPrlcWFRSP/preview",
           "label": "사업단서식"
         },
         "직원": {
@@ -112,7 +112,7 @@
       "process": "TA 추천·활동",
       "roles": {
         "교수": {
-          "url": "https://drive.google.com/file/d/1wbsY0n6cYUyWTe0kr3S9lWLPrlcWFRSP/view",
+          "url": "https://drive.google.com/file/d/1wbsY0n6cYUyWTe0kr3S9lWLPrlcWFRSP/preview",
           "label": "사업단서식"
         },
         "직원": {
@@ -395,7 +395,7 @@
       "occurrence": 1,
       "actions": [
         {
-          "url": "https://drive.google.com/file/d/1wbsY0n6cYUyWTe0kr3S9lWLPrlcWFRSP/view",
+          "url": "https://drive.google.com/file/d/1wbsY0n6cYUyWTe0kr3S9lWLPrlcWFRSP/preview",
           "label": "사업단서식-잔디 (원본)"
         }
       ]
@@ -405,7 +405,7 @@
       "occurrence": 1,
       "actions": [
         {
-          "url": "https://drive.google.com/file/d/1wbsY0n6cYUyWTe0kr3S9lWLPrlcWFRSP/view",
+          "url": "https://drive.google.com/file/d/1wbsY0n6cYUyWTe0kr3S9lWLPrlcWFRSP/preview",
           "label": "사업단서식-잔디 (원본)"
         }
       ]
@@ -465,7 +465,7 @@
       "occurrence": 2,
       "actions": [
         {
-          "url": "https://drive.google.com/file/d/1wbsY0n6cYUyWTe0kr3S9lWLPrlcWFRSP/view",
+          "url": "https://drive.google.com/file/d/1wbsY0n6cYUyWTe0kr3S9lWLPrlcWFRSP/preview",
           "label": "사업단서식-잔디 (원본)"
         }
       ]
@@ -475,7 +475,7 @@
       "occurrence": 2,
       "actions": [
         {
-          "url": "https://drive.google.com/file/d/1wbsY0n6cYUyWTe0kr3S9lWLPrlcWFRSP/view",
+          "url": "https://drive.google.com/file/d/1wbsY0n6cYUyWTe0kr3S9lWLPrlcWFRSP/preview",
           "label": "사업단서식-잔디 (원본)"
         }
       ]
@@ -529,7 +529,7 @@
           "label": "추천서 작성"
         },
         {
-          "url": "https://drive.google.com/file/d/1wbsY0n6cYUyWTe0kr3S9lWLPrlcWFRSP/view",
+          "url": "https://drive.google.com/file/d/1wbsY0n6cYUyWTe0kr3S9lWLPrlcWFRSP/preview",
           "label": "사업단서식-잔디 (원본)"
         }
       ]
