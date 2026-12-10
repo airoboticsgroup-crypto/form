@@ -9,6 +9,7 @@
   'use strict';
   const F14_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwd3l5KjYmrwdbzscXGAke1nTZJ1TqCnONhL-GfZB2DKTCmeNDnSFSXRvZi29Ip54iSUQ/exec';
   const F14_RESULT_TYPE = 'F14_SUBMIT_RESULT';
+  const F14_SERVER_VERSION = 'F14-STANDALONE-20261211-R1';
   const ccTestMode = new URLSearchParams(location.search).get('cc_test') === '1';
   const $ = id => document.getElementById(id);
   const form = $('minutesForm');
@@ -56,7 +57,7 @@
   if (note) note.textContent = ccTestMode
     ? '사업비 집행 TEST에서는 이 화면에서 서버로 직접 제출하지 않습니다. PDF로 저장 후 해당 집행건에 첨부하세요.'
     : /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(F14_WEB_APP_URL)
-    ? '작성자 서명 후 하단의 「저장 및 제출」을 누르면 회의록 PDF가 사업단 Drive에 자동 저장됩니다. 영수증은 별도 폴더에 제출하세요.'
+    ? '작성 후 저장 및 제출을 누르세요.'
     : '사업단 PDF 자동접수 서버는 아직 연결 전입니다. 기존 PDF 저장·인쇄 기능은 사용할 수 있습니다.';
 
   // 기존 임시저장 및 불러오기 기능은 유지하면서 추가한 2개 입력값도 복원.
@@ -72,7 +73,7 @@
       for (const id of extraIds) if (typeof data[id] === 'string') $(id).value = data[id];
     } catch(err) {}
   };
-  loadExtras();
+  if (ccTestMode) loadExtras();
   // 교과목 집행 TEST에서 연 회의록만 사전 입력합니다. 민감한 접속키나 지출 토큰은 전달하지 않습니다.
   if (ccTestMode) {
     const param = new URLSearchParams(location.search);
@@ -93,10 +94,12 @@
     const sheet = document.querySelector('.sheet');
     if (sheet) sheet.prepend(guidance);
   }
-  $('saveDraftBtn')?.addEventListener('click', saveExtras);
-  $('loadDraftBtn')?.addEventListener('click', () => { setTimeout(loadExtras, 0); });
-  form.addEventListener('input', event => { if (extraIds.includes(event.target.id)) saveExtras(); });
-  form.addEventListener('change', event => { if (extraIds.includes(event.target.id)) saveExtras(); });
+  if (ccTestMode) {
+    $('saveDraftBtn')?.addEventListener('click', saveExtras);
+    $('loadDraftBtn')?.addEventListener('click', () => { setTimeout(loadExtras, 0); });
+    form.addEventListener('input', event => { if (extraIds.includes(event.target.id)) saveExtras(); });
+    form.addEventListener('change', event => { if (extraIds.includes(event.target.id)) saveExtras(); });
+  }
 
   // ② Apps Script는 일반 form POST로 호출: 브라우저 CORS 문제 방지.
   const iframe = document.createElement('iframe');
@@ -107,7 +110,7 @@
 
   const configured = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(F14_WEB_APP_URL);
   btn.textContent = ccTestMode ? 'TEST: 직접 서버 제출 불가' : (configured ? '저장 및 제출' : '저장 및 제출 (서버 연결 필요)');
-  btn.title = ccTestMode ? 'TEST에서는 PDF로 저장 후 해당 집행건에 별도 제출하세요.' : (configured ? '서명 PDF를 사업단 Drive에 저장합니다.' : '새로 배포한 양식14 웹앱 URL을 스크립트에 입력하세요.');
+  btn.title = ccTestMode ? 'TEST에서는 PDF로 저장 후 해당 집행건에 별도 제출하세요.' : (configured ? '단독 회의록을 사업단 구글시트에 접수합니다.' : '새로 배포한 양식14 웹앱 URL을 스크립트에 입력하세요.');
   btn.disabled = !configured || ccTestMode;
   btn.setAttribute('aria-disabled', String(!configured || ccTestMode));
   if (!configured || ccTestMode) return;
@@ -116,17 +119,34 @@
     status.textContent=text;
     status.className = 'status submit-status no-print' + (isError ? ' error' : '');
   };
-  let submissionId = '';
-  let inFlight = false;
-  let completed = false;
-  let timeoutId = null;
-  form.addEventListener('input', () => {
-    if (!inFlight && !completed) submissionId = '';
-  });
-  form.addEventListener('change', () => {
-    if (!inFlight && !completed) submissionId = '';
-  });
-
+  let submissionId = '', attemptNonce = '', pendingPayload = null;
+  let inFlight = false, completed = false, timeoutId = null;
+  const reset = $('resetBtn');
+  const disabledBefore = new Map();
+  const canvas = $('writerSignature');
+  const originalPointerEvents = canvas.style.pointerEvents;
+  form.addEventListener('submit', e => e.preventDefault());
+  function freeze(on) {
+    if (on) {
+      for (const el of form.querySelectorAll('input,select,textarea,button')) {
+        if (!disabledBefore.has(el)) disabledBefore.set(el, el.disabled);
+        el.disabled = true;
+      }
+      canvas.style.pointerEvents = 'none';
+    } else {
+      for (const [el,old] of disabledBefore) el.disabled=old;
+      disabledBefore.clear();
+      canvas.style.pointerEvents=originalPointerEvents;
+    }
+  }
+  function submitState(on, label='저장 및 제출') {
+    btn.disabled=on;btn.setAttribute('aria-disabled',String(on));btn.textContent=label;
+  }
+  function waitRetry(message) {
+    clearTimeout(timeoutId);inFlight=false;reset.disabled=false;
+    submitState(false,'다시 제출');report(message,true);
+  }
+  // 같은 제출번호·같은 내용을 유지하여 응답 지연 시 중복 접수를 막는다.
   function selectValue(name) {
     const selected=form.querySelector('input[name="'+name+'"]:checked');
     return selected ? selected.value : '';
@@ -155,11 +175,7 @@
     return true;
   }
   function mkReceipt() {
-    if (!submissionId) {
-      const random = typeof crypto!=='undefined' && crypto.randomUUID ? crypto.randomUUID() :
-        (Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,14));
-      submissionId='F14-'+random;
-    }
+    if (!submissionId) submissionId='F14-'+crypto.randomUUID();
     return submissionId;
   }
   function makePostField(target, key, value) {
@@ -168,87 +184,61 @@
     target.appendChild(input);
   }
   btn.addEventListener('click', () => {
-    if (inFlight || completed || !validate()) return;
-    const category=selectValue('meetingCategory');
-    let programType=selectValue('programType');
-    if (programType==='기타') programType += ' ('+text('programTypeOther')+')';
-    const payload={
-      version:'1', submissionId:mkReceipt(), website:'',
-      meetingCategory:category,
-      categoryOther:category==='그 외 기타' ? text('categoryOther') : '',
-      courseName:category==='기업협업교과목' ? text('courseName') : '',
-      programName:category==='비교과프로그램' ? text('programName') : '',
-      programType:category==='비교과프로그램' ? programType : '',
-      professorName:text('professorName'), expenseType:text('expenseType'),
-      meetingAt:text('meetingAt'), meetingFee:text('meetingFee'),
-      meetingLocation:text('meetingLocation'), meetingPurpose:text('meetingPurpose'),
-      meetingContent:text('meetingContent'), attendeesJson:JSON.stringify(collectAttendees()),
-      writerName:text('writerName'), receiptLink:'',
-      signatureData:$('writerSignature').toDataURL('image/png')
-    };
-    const post=document.createElement('form');
-    post.method='POST'; post.action=F14_WEB_APP_URL;
-    post.target=iframe.name;
-    post.acceptCharset='UTF-8';
-    post.style.display='none';
-    for (const [key,value] of Object.entries(payload)) makePostField(post,key,value);
-    document.body.appendChild(post);
-    inFlight=true; btn.disabled=true; btn.setAttribute('aria-disabled','true');
-    report('서명 PDF 생성 및 사업단 접수 중입니다. 결과가 표시될 때까지 이 화면을 유지하세요.');
-    try { post.submit(); } catch(err) {
-      inFlight=false;btn.disabled=false;btn.setAttribute('aria-disabled','false');
-      report('제출 화면을 열지 못했습니다. 다시 시도하세요.',true);
-    } finally { post.remove(); }
-    clearTimeout(timeoutId);
-    timeoutId=setTimeout(() => {
-      if (!inFlight) return;
-      inFlight=false; btn.disabled=false; btn.setAttribute('aria-disabled','false');
-      report('접수 결과를 확인하지 못했습니다. 먼저 사업단 관리시트를 확인한 뒤, 필요하면 같은 화면에서 다시 제출하세요.',true);
-    },120000);
-  });
-
-  const isGoogleOrigin = origin => origin==='https://script.google.com' ||
-    /^https:\/\/[a-z0-9.-]+\.googleusercontent\.com$/.test(origin) || origin==='null';
-  $('resetBtn')?.addEventListener('click', () => {
-    // 기존 초기화 핸들러 뒤에서 상태만 재설정합니다.
-    // 취소 선택 시 기존 값이 남아 있으므로 제출 완료 상태도 유지합니다.
-    if (!completed && !submissionId) return;
-    if (form.querySelector('#writerName')?.value || $('writerSignBox')?.dataset.signed === 'true') return;
-    completed = false;
-    submissionId = '';
-    inFlight = false;
-    clearTimeout(timeoutId);
-    status.className = 'status submit-status no-print';
-    btn.classList.remove('is-complete');
-    btn.textContent = configured ? '저장 및 제출' : '저장 및 제출 (서버 연결 필요)';
-    btn.disabled = !configured;
-    btn.setAttribute('aria-disabled', String(!configured));
-    for (const id of extraIds) $(id).value = '';
-    saveExtras();
-  });
-
-  window.addEventListener('message', event => {
-    const msg=event.data;
-    if (!isGoogleOrigin(event.origin) || !msg || typeof msg!=='object' ||
-        msg.type!==F14_RESULT_TYPE || !inFlight || msg.receipt!==submissionId) return;
-    clearTimeout(timeoutId);
-    inFlight=false;
-    if (msg.success) {
-      completed=true;
-      btn.textContent='제출완료';
-      btn.classList.add('is-complete');
-      btn.disabled=true;
-      btn.setAttribute('aria-disabled','true');
-      report('');
-      status.classList.add('submitted');
-      const strong=document.createElement('strong');
-      strong.textContent='제출완료';
-      const detail=document.createElement('span');
-      detail.textContent=' · 접수번호 '+msg.receipt+' · PDF가 사업단 Drive에 저장되었습니다.';
-      status.replaceChildren(strong, detail);
-    } else {
-      btn.disabled=false; btn.setAttribute('aria-disabled','false');
-      report(msg.message || '접수 오류. 동일 화면에서 재시도하세요.',true);
+    if (inFlight || completed) return;
+    if (!pendingPayload) {
+      if (!validate()) return;
+      const category=selectValue('meetingCategory');
+      let programType=selectValue('programType');
+      if(programType==='기타')programType+=' ('+text('programTypeOther')+')';
+      pendingPayload={
+        version:'2',submissionId:mkReceipt(),website:'',
+        meetingCategory:category,
+        categoryOther:category==='그 외 기타'?text('categoryOther'):'',
+        courseName:category==='기업협업교과목'?text('courseName'):'',
+        programName:category==='비교과프로그램'?text('programName'):'',
+        programType:category==='비교과프로그램'?programType:'',
+        professorName:text('professorName'),expenseType:text('expenseType'),
+        meetingAt:text('meetingAt'),meetingFee:text('meetingFee'),
+        meetingLocation:text('meetingLocation'),meetingPurpose:text('meetingPurpose'),
+        meetingContent:text('meetingContent'),attendeesJson:JSON.stringify(collectAttendees()),
+        writerName:text('writerName'),signatureData:canvas.toDataURL('image/png')
+      };
     }
+    attemptNonce=crypto.randomUUID().replace(/-/g,'');
+    const post=document.createElement('form');
+    post.method='POST';post.action=F14_WEB_APP_URL;post.target=iframe.name;post.acceptCharset='UTF-8';post.style.display='none';
+    for(const [key,value] of Object.entries({...pendingPayload,responseNonce:attemptNonce}))makePostField(post,key,value);
+    document.body.appendChild(post);
+    inFlight=true;freeze(true);reset.disabled=true;submitState(true,'제출 중');report('사업단 접수 중입니다.');
+    try{post.submit();}catch(err){waitRetry('접수 결과를 확인하지 못했습니다. 동일 내용으로 다시 제출하세요.');}
+    finally{post.remove();}
+    if(inFlight)timeoutId=setTimeout(()=>{if(inFlight)waitRetry('접수 결과 확인이 지연됩니다. 동일 내용으로 다시 제출하세요.');},60000);
+  });
+  const isGoogleOrigin=origin=>origin==='https://script.google.com'||/^https:\/\/[a-z0-9.-]+\.googleusercontent\.com$/.test(origin);
+  // 기존 HTML의 다시 작성 확인·초기화가 성공한 경우만 처리한다.
+  reset.addEventListener('click',()=>{
+    if(inFlight)return;
+    if(form.querySelector('#writerName')?.value||$('writerSignBox')?.dataset.signed==='true')return;
+    clearTimeout(timeoutId);completed=false;submissionId='';attemptNonce='';pendingPayload=null;
+    freeze(false);
+    for(const id of extraIds)$(id).value='';
+    btn.classList.remove('is-complete');submitState(false);report('');
+  });
+  window.addEventListener('message',event=>{
+    const msg=event.data;
+    if(!inFlight||!isGoogleOrigin(event.origin)||!msg||typeof msg!=='object'||
+      msg.type!==F14_RESULT_TYPE||msg.version!==F14_SERVER_VERSION||msg.receipt!==submissionId||msg.nonce!==attemptNonce)return;
+    clearTimeout(timeoutId);inFlight=false;reset.disabled=false;
+    if(msg.success&&msg.stage==='stored'){
+      completed=true;btn.classList.add('is-complete');submitState(true,'제출완료');
+      report('');status.classList.add('submitted');
+      const strong=document.createElement('strong');strong.textContent='제출완료';
+      const detail=document.createElement('span');detail.textContent=' · 접수번호 '+msg.receipt;
+      status.replaceChildren(strong,detail);
+      return;
+    }
+    if(msg.stage==='validation'){
+      pendingPayload=null;submissionId='';attemptNonce='';freeze(false);submitState(false);report(msg.message||'입력 내용을 확인하세요.',true);
+    }else waitRetry(msg.message||'동일 내용으로 다시 제출하세요.');
   });
 })();
