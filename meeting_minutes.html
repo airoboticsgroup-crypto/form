@@ -254,7 +254,7 @@ tr.attendee-row{height:34px}
      <tbody id="attendeeRows"></tbody>
     </table>
    </div>
-   <section class="signature-section" aria-label="회의록 작성자 서명">
+   <section class="signature-section" aria-label="회의록 작성자 서명" hidden>
     <label class="signature-name" for="writerName"><strong>작성자</strong><input type="text" id="writerName" maxlength="100" placeholder="작성자 성명" autocomplete="name" aria-label="작성자 성명"></label>
     <div class="signature-box" id="writerSignBox" data-signed="false"><span class="signature-guide" aria-hidden="true">여기에 서명하세요</span><canvas id="writerSignature" width="440" height="132" aria-label="작성자 서명 입력칸"></canvas></div><span class="signature-seal">(인)</span>
     <button type="button" id="clearWriterSignature" class="no-print">서명 지우기</button>
@@ -269,12 +269,15 @@ tr.attendee-row{height:34px}
   <div id="status" class="status submit-status no-print" role="status" aria-live="polite"></div>
  </article>
 </main>
+<style>.signature-section[hidden]{display:none!important}</style>
 <script>
 "use strict";
 (function(){
  const $=id=>document.getElementById(id);
  const form=$("minutesForm"),rows=$("attendeeRows"),status=$("status");
  const signatureCanvas=$("writerSignature"),signatureContext=signatureCanvas.getContext("2d"),signatureBox=$("writerSignBox");
+ // 기존 교과 집행 테스트에서만 서명 화면 유지. 단독 회의록에서는 표시하지 않음.
+ if(new URLSearchParams(location.search).get('cc_test')==='1') signatureCanvas.closest('.signature-section').hidden=false;
  let signatureDrawn=false,signatureActive=false;
  function clearSignature(){signatureContext.clearRect(0,0,signatureCanvas.width,signatureCanvas.height);signatureDrawn=false;signatureBox.dataset.signed="false";}
  function signPos(event){const rect=signatureCanvas.getBoundingClientRect();return {x:(event.clientX-rect.left)*signatureCanvas.width/rect.width,y:(event.clientY-rect.top)*signatureCanvas.height/rect.height};}
@@ -415,6 +418,7 @@ tr.attendee-row{height:34px}
  $("resetBtn").addEventListener("click",()=>{
   if(!confirm("작성한 회의록 내용을 모두 지울까요?"))return;
   form.reset();clearSignature();rows.replaceChildren();for(let i=0;i<5;i++)makeAttendee();report("");
+  form.dispatchEvent(new Event('f14:reset'));
  });
  window.addEventListener("beforeprint",syncPrint);
  for(let i=0;i<5;i++)makeAttendee();
