@@ -353,10 +353,16 @@
       "url": "https://drive.google.com/drive/folders/1LMV-JRzsPlVqwR3fMZW2xjmJHmevSs_r",
       "label": "결과보고서 폴더"
     },
-    "양식 14": {
-      "url": "https://docs.google.com/spreadsheets/d/1uvReFrRGwa0f9_Uw4uJG1G9w8RpwM9xCZB6oPQC41NA/edit",
-      "label": "회의록 관리"
-    },
+    "양식 14": [
+      {
+        "url": "https://docs.google.com/spreadsheets/d/1uvReFrRGwa0f9_Uw4uJG1G9w8RpwM9xCZB6oPQC41NA/edit#gid=1566436040",
+        "label": "회의록 관리"
+      },
+      {
+        "url": "https://drive.google.com/drive/folders/1DoEfIS6IbL0UVxJoGUHta8tdcI4-yx3H",
+        "label": "증빙폴더"
+      }
+    ],
     "양식 15": {
       "url": "https://drive.google.com/drive/folders/1qxfFfaTwqEJBSN75PcotlcnUfiex7VnD",
       "label": "개인정보 이용 동의서 관리 폴더"
@@ -376,7 +382,7 @@
     "양식 11": "야간·휴일 식대 업무일지 접수 및 집계 확인.",
     "양식 12": "행사 신청서 접수·검토 및 PDF 확인.",
     "양식 13": "행사 결과보고서·첨부자료 확인 및 보관.",
-    "양식 14": "회의록 접수·PDF·증빙 확인.",
+    "양식 14": "회의록 접수·증빙 확인.",
     "양식 15": "개인정보 이용 동의서 접수 확인."
   },
   "professor": [
