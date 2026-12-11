@@ -8,13 +8,13 @@
       "process": "교과목 계획·결과",
       "roles": {
         "교수": {
-          "url": "./courseplan-fast.html",
+          "url": "./courseplan-fast.html?businessYear=2027",
           "label": "계획서 작성"
         },
         "직원": {
           "links": [
             {
-              "url": "./courseplan-fast.html",
+              "url": "./courseplan-fast.html?businessYear=2027",
               "label": "계획서 작성"
             }
           ]
