@@ -209,7 +209,7 @@
     inFlight=true;freeze(true);reset.disabled=true;submitState(true,'제출 중');report('사업단 접수 중입니다.');
     try{post.submit();}catch(err){waitRetry('접수 결과를 확인하지 못했습니다. 동일 내용으로 다시 제출하세요.');}
     finally{post.remove();}
-    if(inFlight)timeoutId=setTimeout(()=>{if(inFlight)waitRetry('접수 결과 확인이 지연됩니다. 동일 내용으로 다시 제출하세요.');},60000);
+    if(inFlight)timeoutId=setTimeout(()=>{if(inFlight)waitRetry('접수 결과 확인이 지연됩니다. 동일 내용으로 다시 제출하세요.');},20000);
   });
   const isGoogleOrigin=origin=>origin==='https://script.google.com'||/^https:\/\/[a-z0-9.-]+\.googleusercontent\.com$/.test(origin);
   // 기존 HTML의 다시 작성 확인·초기화가 성공한 경우만 처리한다.
