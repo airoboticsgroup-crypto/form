@@ -41,24 +41,11 @@ header{padding:16px 0 18px}main{padding-top:22px!important;padding-bottom:22px!i
 .admin-panel .form-list th:nth-child(3){padding-left:24px}.admin-panel .form-list td:nth-child(3) .all-muted{display:inline-block;padding-left:10px;line-height:1.4}.admin-panel .form-list td:nth-child(3) .open{margin-left:0}.unified-row{align-items:center;padding:14px}.unified-row h2,.unified-row p{line-height:1.4}.unified-row p{align-self:center}.admin-panel{padding:14px}
 .admin-table{table-layout:fixed;min-width:650px}.admin-table .col-a{width:90px}.admin-table .col-c{width:300px}.admin-action-links{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:6px}.admin-table .form12-admin-links{flex-wrap:nowrap;gap:8px}.admin-table .form12-admin-links .open{white-space:nowrap;flex:0 0 auto}.admin-action-links .open{margin:0!important;white-space:normal;text-align:center;line-height:1.35}.unified-box{padding:0 14px!important;overflow-x:auto}.unified-box .form-list{border-collapse:collapse}.unified-box td{border-bottom:0!important;padding:14px!important}.unified-box strong{font-size:17px;margin-right:16px}.unified-desc{font-size:13px;color:var(--muted)}.unified-box td .open{margin:0!important}
 
-/* 2026-12-08 교수 로그인: 양식3 기존 인증 연계 TEST. 기존 서식 코드는 변경하지 않음 */
-.professor-login-test{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:17px 20px;margin:0 0 20px;background:#fff;border:1px solid #bad6d2;border-radius:13px}
-.professor-login-test strong{font-size:17px;color:var(--navy)}
-.professor-login-test p{font-size:13px;line-height:1.5;margin:4px 0 0;color:var(--muted)}
-.professor-login-test .test-tag{display:inline-block;margin-left:6px;font-size:11px;background:#e5f4ee;color:#146348;border-radius:5px;padding:1px 6px;vertical-align:2px}
-.professor-login-test .faculty-test-link{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;min-width:168px;padding:10px 14px;background:#193c60;border-radius:9px;color:#fff;font-size:14px;font-weight:700;text-decoration:none}
-.professor-login-test .faculty-test-link:hover{background:#275784}
-@media(max-width:700px){.professor-login-test{flex-direction:column;align-items:stretch}.professor-login-test .faculty-test-link{width:100%}}
 .admin-duty-table{min-width:850px}.admin-duty-table .col-a{width:84px}.admin-duty-table th:first-child,.admin-duty-table td:first-child{white-space:nowrap}.admin-duty-table .col-b{width:24%}.admin-duty-table .col-c{width:255px}.admin-duty-table .admin-duty{font-size:12px;line-height:1.5;color:var(--muted);word-break:keep-all}.admin-panel .admin-duty-table th:nth-child(3){padding-left:14px}.admin-panel .admin-duty-table td:nth-child(4) .all-muted{display:inline-block;line-height:1.4}
 .privacy-mark{display:inline-flex;align-items:center;gap:3px;margin-left:7px;font-size:11px;font-weight:700;color:#b42318;white-space:nowrap;vertical-align:baseline}.form-list .business-form-link,.admin-panel .business-form-link{color:#b42318;font-weight:700}
 </style>
 </head>
 <body><header><div class="wrap"><h1>로봇특성화대학사업단 서식자동화시스템</h1></div></header><main class="wrap">
-<section class="professor-login-test" aria-label="교수용 로그인 연계 테스트">
- <div><strong>교수 업무 로그인<span class="test-tag">테스트</span></strong></div>
- <a class="faculty-test-link" href="https://script.google.com/macros/s/AKfycbxg6F81csxDniBC69NNvfFgFGUWXISX6lDc8_Z8DW0BvyadFTWBg5ZTZyj2ouHtqcbJ/exec?page=professor" target="_blank" rel="noopener noreferrer">로그인</a>
-</section>
-
 <div class="view-tabs" role="tablist" aria-label="서식 메뉴"><button id="view-all" role="tab" aria-selected="true">전체서식</button><button id="view-student" role="tab" aria-selected="false">학생용</button><button id="view-professor" role="tab" aria-selected="false">교수용</button><button id="view-staff" role="tab" aria-selected="false">직원용</button><button id="view-admin" role="tab" aria-selected="false">관리자</button></div>
 <div id="form-tools" class="list-tools"><label class="sr-only" for="form-search">서식 검색</label><input id="form-search" type="search" placeholder="서식번호·서식명 검색"><span id="list-status" role="status" aria-live="polite"></span></div>
 <div id="form-list"></div></main><footer><div class="wrap"><p class="contact"><span class="ico" aria-hidden="true">⚠️</span>시스템 오류시 서식 제출: <a href="https://drive.google.com/file/d/1wbsY0n6cYUyWTe0kr3S9lWLPrlcWFRSP/preview" target="_blank" rel="noopener noreferrer">사업단 서식 원본</a>에서 서식을 내려받아 작성·서명 후 잔디/메일전송</p><p class="contact backup"><span class="ico" aria-hidden="true">✉️</span>사업단 메일 <a href="mailto:ai.robot.kw@gmail.com">ai.robot.kw@gmail.com</a></p><p class="contact backup"><span class="ico" aria-hidden="true">🛠️</span>시스템 문의: <a href="mailto:airobotics.group@gmail.com">airobotics.group@gmail.com</a></p></div></footer><script>const ADMIN_URL='https://script.google.com/macros/s/AKfycbwH7MmeuL75a4woe505rNgfovvR8uvwk2u3pj7y6qLmztscMNVJEoRP3UL9Z2vufNxG-g/exec';
