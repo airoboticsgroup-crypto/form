@@ -97,7 +97,7 @@ function renderForms(){
    const tr=el('tr'),entry=links[r.number],cell=el('td');
    tr.append(el('td','',r.number),formNameCell(r),el('td','admin-duty',duties[r.number]||''));
    if(entry){const options=Array.isArray(entry)?entry:[entry];const actions=el('div','admin-action-links'+(r.number==='양식 12'?' form12-admin-links':''));for(const opt of options){const link=el('a','open',opt.label);link.href=opt.url;link.target='_blank';link.rel='noopener noreferrer';actions.append(link);}cell.append(actions);}
-   else if(['양식 5','양식 6','양식 7'].includes(r.number))cell.append(el('span','all-muted business-form-link','사업단 서식'));
+   else if(['양식 5','양식 6','양식 7'].includes(r.number))cell.append(el('span','all-muted','담당자 취합'));
    else cell.append(el('span','all-muted','관리자 링크 준비 중'));
    tr.append(cell);body.append(tr);
   }
