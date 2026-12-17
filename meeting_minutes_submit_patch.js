@@ -181,14 +181,23 @@
     input.type='hidden'; input.name=key; input.value=String(value ?? '');
     target.appendChild(input);
   }
-  btn.addEventListener('click', () => {
+  btn.addEventListener('click', async () => {
     if (inFlight || completed) return;
     if (!pendingPayload) {
       if (!validate()) return;
       const category=selectValue('meetingCategory');
       let programType=selectValue('programType');
       if(programType==='기타')programType+=' ('+text('programTypeOther')+')';
+      const file=$('receiptFile')?.files?.[0];
+      let receiptData='';
+      if(file){
+        if(!['application/pdf','image/jpeg','image/png'].includes(file.type)||file.size>5242880||!file.size){report('영수증은 PDF, JPG, PNG 형식으로 5MB 이하만 가능합니다.',true);return;}
+        inFlight=true;freeze(true);reset.disabled=true;submitState(true,'첨부 처리 중');
+        try{receiptData=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=reject;reader.readAsDataURL(file);});}
+        catch(err){inFlight=false;freeze(false);reset.disabled=false;submitState(false);report('영수증을 읽지 못했습니다. 다시 선택하세요.',true);return;}
+      }
       pendingPayload={
+        receiptData,
         version:'3',submissionId:mkReceipt(),website:'',
         meetingCategory:category,
         categoryOther:category==='그 외 기타'?text('categoryOther'):'',
@@ -209,7 +218,7 @@
     inFlight=true;freeze(true);reset.disabled=true;submitState(true,'제출 중');report('사업단 접수 중입니다.');
     try{post.submit();}catch(err){waitRetry('접수 결과를 확인하지 못했습니다. 동일 내용으로 다시 제출하세요.');}
     finally{post.remove();}
-    if(inFlight)timeoutId=setTimeout(()=>{if(inFlight)waitRetry('접수 결과 확인이 지연됩니다. 동일 내용으로 다시 제출하세요.');},20000);
+    if(inFlight)timeoutId=setTimeout(()=>{if(inFlight)waitRetry('접수 결과 확인이 지연됩니다. 동일 내용으로 다시 제출하세요.');},pendingPayload.receiptData?60000:20000);
   });
   const isGoogleOrigin=origin=>origin==='https://script.google.com'||/^https:\/\/[a-z0-9.-]+\.googleusercontent\.com$/.test(origin);
   // 기존 HTML의 다시 작성 확인·초기화가 성공한 경우만 처리한다.
