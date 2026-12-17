@@ -200,7 +200,7 @@ tr.attendee-row{height:34px}
     </div>
     <div class="form-row">
      <label class="cell-label" for="programName">비교과프로그램명</label>
-     <div class="cell-body"><input class="editor" type="text" id="programName" maxlength="150" placeholder="비교과프로그램인 경우 입력"><span class="print-only" data-out="programName"></span></div>
+     <div class="cell-body"><input class="editor" type="text" id="programName" maxlength="150" placeholder="비교과프로그램인 경우 입력"><span class="print-only" data-out="programName"></span><small class="hint no-print">비교과프로그램 회의비 지출인 경우에만 작성</small></div>
     </div>
     <div class="form-row">
      <div class="cell-label">비교과프로그램 구분</div>
@@ -218,12 +218,12 @@ tr.attendee-row{height:34px}
        <label><input type="radio" name="programType" value="기타"> 기타</label>
        <input type="text" id="programTypeOther" class="other" maxlength="100" placeholder="기타 내용">
       </div>
-      <span class="print-choice" id="pProgramType"></span>
+      <span class="print-choice" id="pProgramType"></span><small class="hint no-print">[구분]은 비교과프로그램 신청서 제출내용과 일치하도록 작성.</small>
      </div>
     </div>
     <div class="form-row">
      <label class="cell-label" for="meetingAt">회의 일시</label>
-     <div class="cell-body"><input class="editor" type="datetime-local" id="meetingAt" required><span class="print-only" data-out="meetingAt"></span></div>
+     <div class="cell-body"><input class="editor" type="datetime-local" id="meetingAt" required><span class="print-only" data-out="meetingAt"></span><small class="hint no-print">회의 날짜와 시간 기재(시간은 카드 결제 시간 앞, 뒤로 1시간 정도 확보)</small></div>
     </div>
     <div class="form-row">
      <label class="cell-label" for="meetingFee">회의비 (원)</label>
@@ -231,7 +231,7 @@ tr.attendee-row{height:34px}
     </div>
     <div class="form-row">
      <label class="cell-label" for="meetingLocation">회의 장소</label>
-     <div class="cell-body"><input class="editor" type="text" id="meetingLocation" maxlength="200" required placeholder="회의 장소"><span class="print-only" data-out="meetingLocation"></span></div>
+     <div class="cell-body"><input class="editor" type="text" id="meetingLocation" maxlength="200" required placeholder="회의 장소"><span class="print-only" data-out="meetingLocation"></span><small class="hint no-print">회의장소는 카드 실사용장소와 지나치게 멀면 인정 불가</small></div>
     </div>
     <div class="form-row">
      <label class="cell-label" for="meetingPurpose">회의 목적</label>
@@ -242,6 +242,7 @@ tr.attendee-row{height:34px}
      <div class="cell-body column"><textarea class="editor minute-content" id="meetingContent" maxlength="12000" required placeholder="논의 내용, 주요 의견, 결정 사항 등을 작성하세요."></textarea><span class="print-only" data-out="meetingContent"></span></div>
     </div>
    </div>
+   <p class="hint" style="font-weight:700;color:#28533d">※ 회의 참석자 : 외부인원 포함 / 본교 대학원생도 내부인원임 / 양성학생 포함 교과목 또는 비교과프로그램 회의비는 외부인원 없이 회의 가능</p>
    <div class="attendees-heading">
     <strong>회의 참석자</strong>
     <button class="no-print" type="button" id="addPerson">+ 참석자 추가</button>
@@ -259,7 +260,11 @@ tr.attendee-row{height:34px}
     <div class="signature-box" id="writerSignBox" data-signed="false"><span class="signature-guide" aria-hidden="true">여기에 서명하세요</span><canvas id="writerSignature" width="440" height="132" aria-label="작성자 서명 입력칸"></canvas></div><span class="signature-seal">(인)</span>
     <button type="button" id="clearWriterSignature" class="no-print">서명 지우기</button>
    </section>
-   <p class="hint">※ 세부내역 영수증 첨부 매장 : 편의점, 카페, 결재대행 및 결재솔루션, 운영법인명, 백화점, 쇼핑몰</p>
+   <div class="hint" style="white-space:pre-line"><strong>구매 내역 표시 영수증 증빙 첨부(아래의 1~4 해당하는 경우)</strong>
+1. 편의점 : 세부 구매내역 필요
+2. 카페 : 다과 또는 회의비 여부 확인 필요
+3. 결재대행 및 결재솔루션명, 운영법인명, 백화점 또는 소핑몰명 : 실제 매장명 필요
+4. 기타: 주류 구매내역 확인을 위해 영수증 제출을 요구 할 수도 있음.</div>
    <div class="receipt-link" aria-label="영수증 첨부 안내"><strong>영수증 첨부 폴더 안내</strong><span>회의비 영수증과 관련 세부내역 증빙은 아래 Drive 폴더에 첨부하세요.</span><a href="https://drive.google.com/drive/folders/1DoEfIS6IbL0UVxJoGUHta8tdcI4-yx3H" target="_blank" rel="noopener noreferrer">영수증 첨부 Drive 폴더 열기</a><span class="receipt-url print-only">https://drive.google.com/drive/folders/1DoEfIS6IbL0UVxJoGUHta8tdcI4-yx3H</span><small>파일 업로드에는 해당 Drive 폴더의 접근 권한이 필요합니다.</small></div>
   </form>
   <div class="submit-actions no-print">
