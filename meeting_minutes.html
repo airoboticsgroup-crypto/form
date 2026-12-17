@@ -432,7 +432,7 @@ tr.attendee-row{height:34px}
 </script>
 <script src="./meeting_minutes_submit_patch.js?v=20261217-receipt1"></script>
 <style>
-@media screen { .form-row.f14-program-hidden { display:none !important; } }
+@media screen { .form-row.f14-program-hidden, .f14-other-hidden { display:none !important; } }
 </style>
 <script>
 (function(){
@@ -442,6 +442,8 @@ tr.attendee-row{height:34px}
    const selected=form.querySelector('input[name="meetingCategory"]:checked');
    const show=selected && selected.value==='비교과프로그램';
    rows.forEach(row=>row.classList.toggle('f14-program-hidden',!show));
+   document.getElementById('courseName').closest('.form-row').classList.toggle('f14-program-hidden',!selected || selected.value!=='기업협업교과목');
+   document.getElementById('categoryOther').classList.toggle('f14-other-hidden',!selected || selected.value!=='그 외 기타');
  }
  form.addEventListener('change',sync);
  form.addEventListener('f14:reset',sync);
