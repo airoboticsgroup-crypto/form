@@ -431,5 +431,24 @@ tr.attendee-row{height:34px}
 })();
 </script>
 <script src="./meeting_minutes_submit_patch.js?v=20261217-receipt1"></script>
+<style>
+@media screen { .form-row.f14-program-hidden { display:none !important; } }
+</style>
+<script>
+(function(){
+ const form=document.getElementById('minutesForm');
+ const rows=[document.getElementById('programName').closest('.form-row'),document.getElementById('programTypeOther').closest('.form-row')];
+ function sync(){
+   const selected=form.querySelector('input[name="meetingCategory"]:checked');
+   const show=selected && selected.value==='비교과프로그램';
+   rows.forEach(row=>row.classList.toggle('f14-program-hidden',!show));
+ }
+ form.addEventListener('change',sync);
+ form.addEventListener('f14:reset',sync);
+ form.addEventListener('reset',()=>setTimeout(sync,0));
+ document.getElementById('loadDraftBtn')?.addEventListener('click',()=>setTimeout(sync,0));
+ sync();
+})();
+</script>
 </body>
 </html>
