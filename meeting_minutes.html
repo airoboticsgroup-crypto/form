@@ -94,7 +94,7 @@ tr.attendee-row{height:34px}
 .meeting-time-field{min-width:0}
 .meeting-time-field label{display:block;margin:0 0 5px;font-size:12px;font-weight:700;color:#435e51}
 .meeting-time-field input[type=datetime-local]{width:100%;min-width:0}
-@media(max-width:560px){.meeting-time-grid{grid-template-columns:1fr;gap:10px}}
+@media(max-width:560px){.meeting-time-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.meeting-time-field label{font-size:11px}.meeting-time-field input[type=datetime-local]{font-size:11px;padding:6px 2px;min-width:0}}
 @media print{.meeting-time-field label{display:block;font-weight:700;font-size:11px}.meeting-time-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* 화면: 영수증 첨부 안내를 회의록에 직접 표시 */
 .receipt-link{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0 0;padding:12px;border:1px solid #d1ded5;border-radius:6px;background:#f7faf7;font-size:11px;line-height:1.6}
