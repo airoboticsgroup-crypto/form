@@ -89,6 +89,13 @@ tr.attendee-row{height:34px}
  .table-wrap table{min-width:590px}
 }
 
+/* 출장신청서와 같은 시작/종료일시 나란히 배치 */
+.meeting-time-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%}
+.meeting-time-field{min-width:0}
+.meeting-time-field label{display:block;margin:0 0 5px;font-size:12px;font-weight:700;color:#435e51}
+.meeting-time-field input[type=datetime-local]{width:100%;min-width:0}
+@media(max-width:560px){.meeting-time-grid{grid-template-columns:1fr;gap:10px}}
+@media print{.meeting-time-field label{display:block;font-weight:700;font-size:11px}.meeting-time-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* 화면: 영수증 첨부 안내를 회의록에 직접 표시 */
 .receipt-link{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0 0;padding:12px;border:1px solid #d1ded5;border-radius:6px;background:#f7faf7;font-size:11px;line-height:1.6}
 .receipt-link>strong{font-size:12px;flex-basis:100%;color:#28533d}
@@ -223,8 +230,14 @@ tr.attendee-row{height:34px}
      </div>
     </div>
     <div class="form-row">
-     <label class="cell-label" for="meetingAt">회의 시작일시</label>
-     <div class="cell-body"><input class="editor" type="datetime-local" id="meetingAt" step="1800" required><span class="print-only" data-out="meetingAt"></span><small class="hint no-print" style="display:block;color:#b91c1c;font-weight:700;margin-top:6px;">※ 회의 시작·종료시간을 30분 단위(00분/30분)로 입력하세요. 카드 결제 시간 앞뒤로 회의 시간을 충분히 확보하세요.</small></div>
+     <div class="cell-label">회의 일시</div>
+     <div class="cell-body column">
+      <div class="meeting-time-grid">
+       <div class="meeting-time-field"><label for="meetingAt">시작일시</label><input class="editor" type="datetime-local" id="meetingAt" step="1800" required aria-label="회의 시작일시"><span class="print-only" data-out="meetingAt"></span></div>
+       <div class="meeting-time-field"><label for="meetingEndAt">종료일시</label><input class="editor" type="datetime-local" id="meetingEndAt" step="1800" required aria-label="회의 종료일시"><span class="print-only" data-out="meetingEndAt"></span></div>
+      </div>
+      <small class="hint no-print" style="display:block;color:#b91c1c;font-weight:700;margin-top:6px;">※ 시간은 30분 단위(00분/30분)로 입력하세요. 카드 결제 시간 앞뒤로 회의 시간을 충분히 확보하세요.</small>
+     </div>
     </div>
     <div class="form-row">
      <label class="cell-label" for="meetingFee">회의비 (원)</label>
@@ -430,7 +443,7 @@ tr.attendee-row{height:34px}
  for(let i=0;i<5;i++)makeAttendee();
 })();
 </script>
-<script src="./meeting_minutes_submit_patch.js?v=20261229-timepicker2"></script>
+<script src="./meeting_minutes_submit_patch.js?v=20261229-tripstyle3"></script>
 <style>
 @media screen { .form-row.f14-program-hidden, .f14-other-hidden { display:none !important; } }
 </style>
