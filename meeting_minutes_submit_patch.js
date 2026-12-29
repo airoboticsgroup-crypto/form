@@ -20,29 +20,58 @@
   // ① 기존 작성화면과 관리자 취합시트 사이에 필요한 입력란만 추가.
   const insertBefore = $('meetingAt').closest('.form-row');
   // 회의 시작·종료 입력은 HTML 본문에서 출장신청서처럼 나란히 표시합니다.
-  // 브라우저에 따라 datetime-local의 step=1800이 선택 UI에 강제되지 않으므로
-  // 값 확정 시 가장 가까운 00분/30분으로 정규화합니다.
-  function snapHalfHour(input) {
-    const value = input.value;
-    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return;
-    const date = new Date(value);
-    if (!Number.isFinite(date.getTime())) return;
-    const minute = date.getMinutes();
-    const rounded = Math.round(minute / 30) * 30;
-    date.setMinutes(rounded, 0, 0);
-    const pad = n => String(n).padStart(2, '0');
-    const fixed = date.getFullYear() + '-' + pad(date.getMonth()+1) + '-' +
-      pad(date.getDate()) + 'T' + pad(date.getHours()) + ':' + pad(date.getMinutes());
-    if (fixed !== value) {
-      input.value = fixed;
-      input.dispatchEvent(new Event('input', {bubbles:true}));
+  // 브라우저 시계의 1분 단위 선택을 사용하지 않습니다.
+  // 각 날짜 입력과 30분 단위 시간 목록을 합쳐 기존 서버용 필드에 저장합니다.
+  const meetingTimeControls = [];
+  for (const id of ['meetingAt','meetingEndAt']) {
+    const original = $(id);
+    const host = original.parentElement;
+    const controls = document.createElement('div');
+    controls.className = 'meeting-time-controls editor';
+    const date = document.createElement('input');
+    date.type = 'date';
+    date.className = 'editor';
+    date.required = true;
+    date.setAttribute('aria-label', id === 'meetingAt' ? '회의 시작 날짜' : '회의 종료 날짜');
+    const slot = document.createElement('select');
+    slot.className = 'editor';
+    slot.required = true;
+    slot.setAttribute('aria-label', id === 'meetingAt' ? '회의 시작 시간' : '회의 종료 시간');
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = '시간 선택';
+    slot.append(placeholder);
+    for (let h=0;h<24;h++) for (const m of ['00','30']) {
+      const option = document.createElement('option');
+      option.value = String(h).padStart(2,'0') + ':' + m;
+      option.textContent = option.value;
+      slot.append(option);
+    }
+    original.type = 'hidden';
+    original.required = false;
+    controls.append(date,slot);
+    host.insertBefore(controls,original);
+    function sync() {
+      original.value = date.value && slot.value ? date.value + 'T' + slot.value : '';
+      original.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+    date.addEventListener('change',sync);
+    slot.addEventListener('change',sync);
+    meetingTimeControls.push({original,date,slot});
+  }
+  function restoreMeetingTimeControls() {
+    for (const {original,date,slot} of meetingTimeControls) {
+      const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}:(?:00|30))$/.exec(original.value);
+      date.value = match ? match[1] : '';
+      slot.value = match ? match[2] : '';
     }
   }
-  for (const id of ['meetingAt', 'meetingEndAt']) {
-    const el = $(id);
-    el.addEventListener('change', () => snapHalfHour(el));
-    el.addEventListener('blur', () => snapHalfHour(el));
-  }
+  $('loadDraftBtn')?.addEventListener('click',()=>setTimeout(restoreMeetingTimeControls,0));
+  form.addEventListener('reset',()=>setTimeout(()=>{
+    for (const {original,date,slot} of meetingTimeControls) {
+      date.value='';slot.value='';original.value='';
+    }
+  },0));
   function addInputRow(id, label, element) {
     const row = document.createElement('div');
     row.className = 'form-row';
