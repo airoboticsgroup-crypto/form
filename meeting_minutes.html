@@ -93,8 +93,10 @@ tr.attendee-row{height:34px}
 .meeting-time-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%}
 .meeting-time-field{min-width:0}
 .meeting-time-field label{display:block;margin:0 0 5px;font-size:12px;font-weight:700;color:#435e51}
-.meeting-time-field input[type=datetime-local]{width:100%;min-width:0}
-@media(max-width:560px){.meeting-time-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.meeting-time-field label{font-size:11px}.meeting-time-field input[type=datetime-local]{font-size:11px;padding:6px 2px;min-width:0}}
+.meeting-time-controls{display:flex;gap:5px;width:100%;min-width:0}
+.meeting-time-controls input[type=date]{flex:1 1 61%;min-width:0;width:61%;padding:7px 4px;border:1px solid #c4d1ca;border-radius:4px;background:#fff;color:#213b32}
+.meeting-time-controls select{flex:1 1 39%;min-width:0;width:39%;padding:7px 2px;border:1px solid #c4d1ca;border-radius:4px;background:#fff;color:#213b32}
+@media(max-width:560px){.meeting-time-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.meeting-time-field label{font-size:11px}.meeting-time-controls{flex-direction:column;gap:4px}.meeting-time-controls input[type=date],.meeting-time-controls select{width:100%;flex:0 0 auto;font-size:12px;min-height:34px}}
 @media print{.meeting-time-field label{display:block;font-weight:700;font-size:11px}.meeting-time-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* 화면: 영수증 첨부 안내를 회의록에 직접 표시 */
 .receipt-link{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0 0;padding:12px;border:1px solid #d1ded5;border-radius:6px;background:#f7faf7;font-size:11px;line-height:1.6}
@@ -443,7 +445,7 @@ tr.attendee-row{height:34px}
  for(let i=0;i<5;i++)makeAttendee();
 })();
 </script>
-<script src="./meeting_minutes_submit_patch.js?v=20261229-halfhour4"></script>
+<script src="./meeting_minutes_submit_patch.js?v=20261229-slot5"></script>
 <style>
 @media screen { .form-row.f14-program-hidden, .f14-other-hidden { display:none !important; } }
 </style>
