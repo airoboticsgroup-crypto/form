@@ -223,8 +223,8 @@ tr.attendee-row{height:34px}
      </div>
     </div>
     <div class="form-row">
-     <label class="cell-label" for="meetingAt">회의 일시</label>
-     <div class="cell-body"><input class="editor" type="datetime-local" id="meetingAt" required><span class="print-only" data-out="meetingAt"></span><small class="hint no-print" style="display:block;color:#b91c1c;font-weight:700;margin-top:6px;">※ 회의 날짜와 시간 기재(시간은 카드 결제 시간 앞, 뒤로 1시간 정도 확보)</small></div>
+     <label class="cell-label" for="meetingAt">회의 시작일시</label>
+     <div class="cell-body"><input class="editor" type="datetime-local" id="meetingAt" step="1800" required><span class="print-only" data-out="meetingAt"></span><small class="hint no-print" style="display:block;color:#b91c1c;font-weight:700;margin-top:6px;">※ 회의 시작·종료시간을 30분 단위(00분/30분)로 입력하세요. 카드 결제 시간 앞뒤로 회의 시간을 충분히 확보하세요.</small></div>
     </div>
     <div class="form-row">
      <label class="cell-label" for="meetingFee">회의비 (원)</label>
@@ -232,7 +232,7 @@ tr.attendee-row{height:34px}
     </div>
     <div class="form-row">
      <label class="cell-label" for="meetingLocation">회의 장소</label>
-     <div class="cell-body"><input class="editor" type="text" id="meetingLocation" maxlength="200" required placeholder="회의 장소"><span class="print-only" data-out="meetingLocation"></span><small class="hint no-print">회의장소는 카드 실사용장소와 지나치게 멀면 인정 불가</small></div>
+     <div class="cell-body"><input class="editor" type="text" id="meetingLocation" maxlength="200" required placeholder="회의 장소"><span class="print-only" data-out="meetingLocation"></span><small class="hint no-print">회의장소에는 참석 인원에 맞는 실제 회의 공간이 확보되어야 합니다. 일반 식당은 회의 가능한 별도 공간을 확인합니다. 참석 인원 대비 공간이 협소하거나 카드 실사용장소와 지나치게 멀면 반려될 수 있습니다.</small></div>
     </div>
     <div class="form-row">
      <label class="cell-label" for="meetingPurpose">회의 목적</label>
@@ -309,7 +309,7 @@ tr.attendee-row{height:34px}
  function syncPrint(){
   for(const out of form.querySelectorAll("[data-out]")){
    let value=$(out.dataset.out).value.trim();
-   if(out.dataset.out==="meetingAt"&&value)value=value.replace("T"," ");
+   if(["meetingAt","meetingEndAt"].includes(out.dataset.out)&&value)value=value.replace("T"," ");
    if(out.dataset.out==="meetingFee"&&value)value=Number(value).toLocaleString("ko-KR")+"원";
    out.textContent=value;
   }
@@ -430,7 +430,7 @@ tr.attendee-row{height:34px}
  for(let i=0;i<5;i++)makeAttendee();
 })();
 </script>
-<script src="./meeting_minutes_submit_patch.js?v=20261217-receipt1"></script>
+<script src="./meeting_minutes_submit_patch.js?v=20261229-nkuris1"></script>
 <style>
 @media screen { .form-row.f14-program-hidden, .f14-other-hidden { display:none !important; } }
 </style>

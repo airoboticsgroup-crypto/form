@@ -9,7 +9,7 @@
   'use strict';
   const F14_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwd3l5KjYmrwdbzscXGAke1nTZJ1TqCnONhL-GfZB2DKTCmeNDnSFSXRvZi29Ip54iSUQ/exec';
   const F14_RESULT_TYPE = 'F14_SUBMIT_RESULT';
-  const F14_SERVER_VERSION = 'F14-STANDALONE-20261211-R2';
+  const F14_SERVER_VERSION = 'F14-STANDALONE-20261229-NK1';
   const ccTestMode = new URLSearchParams(location.search).get('cc_test') === '1';
   const $ = id => document.getElementById(id);
   const form = $('minutesForm');
@@ -19,6 +19,28 @@
 
   // ① 기존 작성화면과 관리자 취합시트 사이에 필요한 입력란만 추가.
   const insertBefore = $('meetingAt').closest('.form-row');
+  // 시작/종료를 각각 입력하되 기존 회의일시 필드와 A~U열은 보존합니다.
+  const endRow = document.createElement('div');
+  endRow.className = 'form-row';
+  const endLabel = document.createElement('label');
+  endLabel.className = 'cell-label';
+  endLabel.htmlFor = 'meetingEndAt';
+  endLabel.textContent = '회의 종료일시';
+  const endCell = document.createElement('div');
+  endCell.className = 'cell-body';
+  const endInput = document.createElement('input');
+  endInput.type = 'datetime-local';
+  endInput.id = 'meetingEndAt';
+  endInput.className = 'editor';
+  endInput.step = '1800';
+  endInput.required = true;
+  endInput.style.cssText = 'width:100%;min-width:0;padding:7px 8px;border:1px solid #c4d1ca;border-radius:4px;background:#fff;color:#213b32';
+  const endPrint = document.createElement('span');
+  endPrint.className = 'print-only';
+  endPrint.dataset.out = 'meetingEndAt';
+  endCell.append(endInput, endPrint);
+  endRow.append(endLabel, endCell);
+  insertBefore.insertAdjacentElement('afterend', endRow);
   function addInputRow(id, label, element) {
     const row = document.createElement('div');
     row.className = 'form-row';
@@ -62,7 +84,7 @@
 
   // 기존 임시저장 및 불러오기 기능은 유지하면서 추가한 2개 입력값도 복원.
   const extraDraftKey = 'airobotics.form14.minutes.extra.v1';
-  const extraIds = ['professorName','expenseType'];
+  const extraIds = ['professorName','expenseType','meetingEndAt'];
   const saveExtras = () => {
     const data = Object.fromEntries(extraIds.map(id => [id, $(id).value]));
     try { localStorage.setItem(extraDraftKey, JSON.stringify(data)); } catch(err) {}
@@ -73,6 +95,9 @@
       for (const id of extraIds) if (typeof data[id] === 'string') $(id).value = data[id];
     } catch(err) {}
   };
+  // 기존 임시저장/불러오기 버튼과 새 종료시간을 일반 접수 모드에서도 연결합니다.
+  $('saveDraftBtn')?.addEventListener('click', saveExtras);
+  $('loadDraftBtn')?.addEventListener('click', () => setTimeout(loadExtras, 0));
   if (ccTestMode) loadExtras();
   // 교과목 집행 TEST에서 연 회의록만 사전 입력합니다. 민감한 접속키나 지출 토큰은 전달하지 않습니다.
   if (ccTestMode) {
@@ -95,8 +120,6 @@
     if (sheet) sheet.prepend(guidance);
   }
   if (ccTestMode) {
-    $('saveDraftBtn')?.addEventListener('click', saveExtras);
-    $('loadDraftBtn')?.addEventListener('click', () => { setTimeout(loadExtras, 0); });
     form.addEventListener('input', event => { if (extraIds.includes(event.target.id)) saveExtras(); });
     form.addEventListener('change', event => { if (extraIds.includes(event.target.id)) saveExtras(); });
   }
@@ -166,6 +189,11 @@
     if (category==='비교과프로그램'&&(!text('programName')||!selectValue('programType'))) return report('비교과프로그램명 및 구분을 입력하세요.',true),false;
     if (category==='그 외 기타'&&!text('categoryOther')) return report('기타 구분을 입력하세요.',true),false;
     if (category==='비교과프로그램'&&selectValue('programType')==='기타'&&!text('programTypeOther')) return report('비교과프로그램의 기타 내용을 입력하세요.',true),false;
+    const start = text('meetingAt'), end = text('meetingEndAt');
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:(00|30)$/.test(start) ||
+        !/^\d{4}-\d{2}-\d{2}T\d{2}:(00|30)$/.test(end) || end <= start) {
+      return report('회의 시작·종료시간은 30분 단위이며 종료는 시작 이후여야 합니다.',true),false;
+    }
     if (!form.reportValidity()) return report('필수 입력란을 확인하세요.',true),false;
     if (text('meetingFee')!=='' && (!/^\d+$/.test(text('meetingFee')) || Number(text('meetingFee'))>1000000000)) return report('회의비 금액을 확인하세요.',true),false;
     if (Number(text('meetingFee')||0)>0&&!text('expenseType')) return report('지출구분(식대/다과)을 선택하세요.',true),false;
@@ -205,7 +233,7 @@
         programName:category==='비교과프로그램'?text('programName'):'',
         programType:category==='비교과프로그램'?programType:'',
         professorName:text('professorName'),expenseType:text('expenseType'),
-        meetingAt:text('meetingAt'),meetingFee:text('meetingFee'),
+        meetingAt:text('meetingAt'),meetingEndAt:text('meetingEndAt'),meetingFee:text('meetingFee'),
         meetingLocation:text('meetingLocation'),meetingPurpose:text('meetingPurpose'),
         meetingContent:text('meetingContent'),attendeesJson:JSON.stringify(collectAttendees())
       };
