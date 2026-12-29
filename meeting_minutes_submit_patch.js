@@ -20,58 +20,6 @@
   // ① 기존 작성화면과 관리자 취합시트 사이에 필요한 입력란만 추가.
   const insertBefore = $('meetingAt').closest('.form-row');
   // 회의 시작·종료 입력은 HTML 본문에서 출장신청서처럼 나란히 표시합니다.
-  // 브라우저 시계의 1분 단위 선택을 사용하지 않습니다.
-  // 각 날짜 입력과 30분 단위 시간 목록을 합쳐 기존 서버용 필드에 저장합니다.
-  const meetingTimeControls = [];
-  for (const id of ['meetingAt','meetingEndAt']) {
-    const original = $(id);
-    const host = original.parentElement;
-    const controls = document.createElement('div');
-    controls.className = 'meeting-time-controls editor';
-    const date = document.createElement('input');
-    date.type = 'date';
-    date.className = 'editor';
-    date.required = true;
-    date.setAttribute('aria-label', id === 'meetingAt' ? '회의 시작 날짜' : '회의 종료 날짜');
-    const slot = document.createElement('select');
-    slot.className = 'editor';
-    slot.required = true;
-    slot.setAttribute('aria-label', id === 'meetingAt' ? '회의 시작 시간' : '회의 종료 시간');
-    const placeholder = document.createElement('option');
-    placeholder.value = '';
-    placeholder.textContent = '시간 선택';
-    slot.append(placeholder);
-    for (let h=0;h<24;h++) for (const m of ['00','30']) {
-      const option = document.createElement('option');
-      option.value = String(h).padStart(2,'0') + ':' + m;
-      option.textContent = option.value;
-      slot.append(option);
-    }
-    original.type = 'hidden';
-    original.required = false;
-    controls.append(date,slot);
-    host.insertBefore(controls,original);
-    function sync() {
-      original.value = date.value && slot.value ? date.value + 'T' + slot.value : '';
-      original.dispatchEvent(new Event('input',{bubbles:true}));
-    }
-    date.addEventListener('change',sync);
-    slot.addEventListener('change',sync);
-    meetingTimeControls.push({original,date,slot});
-  }
-  function restoreMeetingTimeControls() {
-    for (const {original,date,slot} of meetingTimeControls) {
-      const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}:(?:00|30))$/.exec(original.value);
-      date.value = match ? match[1] : '';
-      slot.value = match ? match[2] : '';
-    }
-  }
-  $('loadDraftBtn')?.addEventListener('click',()=>setTimeout(restoreMeetingTimeControls,0));
-  form.addEventListener('reset',()=>setTimeout(()=>{
-    for (const {original,date,slot} of meetingTimeControls) {
-      date.value='';slot.value='';original.value='';
-    }
-  },0));
   function addInputRow(id, label, element) {
     const row = document.createElement('div');
     row.className = 'form-row';
@@ -221,9 +169,9 @@
     if (category==='그 외 기타'&&!text('categoryOther')) return report('기타 구분을 입력하세요.',true),false;
     if (category==='비교과프로그램'&&selectValue('programType')==='기타'&&!text('programTypeOther')) return report('비교과프로그램의 기타 내용을 입력하세요.',true),false;
     const start = text('meetingAt'), end = text('meetingEndAt');
-    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:(00|30)$/.test(start) ||
-        !/^\d{4}-\d{2}-\d{2}T\d{2}:(00|30)$/.test(end) || end <= start) {
-      return report('회의 시작·종료시간은 30분 단위이며 종료는 시작 이후여야 합니다.',true),false;
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(start) ||
+        !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(end) || end <= start) {
+      return report('회의 종료일시는 시작일시보다 늦어야 합니다.',true),false;
     }
     if (!form.reportValidity()) return report('필수 입력란을 확인하세요.',true),false;
     if (text('meetingFee')!=='' && (!/^\d+$/.test(text('meetingFee')) || Number(text('meetingFee'))>1000000000)) return report('회의비 금액을 확인하세요.',true),false;
