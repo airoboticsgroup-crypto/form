@@ -41,6 +41,70 @@
   endCell.append(endInput, endPrint);
   endRow.append(endLabel, endCell);
   insertBefore.insertAdjacentElement('afterend', endRow);
+  // 시계 팝업 대신 공통 날짜와 시/분 선택. 기존 전송 필드는 그대로 유지.
+  const timeInputs = [ $('meetingAt'), endInput ];
+  const timeWrappers = [];
+  const meetingDate = document.createElement('input');
+  meetingDate.type = 'date';
+  meetingDate.id = 'meetingDate';
+  meetingDate.required = true;
+  meetingDate.className = 'editor';
+  meetingDate.setAttribute('aria-label', '회의 날짜');
+  meetingDate.style.cssText = 'width:170px;max-width:100%;padding:7px 8px;border:1px solid #c4d1ca;border-radius:4px;background:#fff;color:#213b32';
+  const startCell = $('meetingAt').closest('.cell-body');
+  startCell.insertBefore(meetingDate, $('meetingAt'));
+  const makeSelect = (label, options) => {
+    const select = document.createElement('select');
+    select.className = 'editor';
+    select.required = true;
+    select.setAttribute('aria-label', label);
+    select.style.cssText = 'width:auto;min-width:75px;max-width:100%;padding:7px 8px;border:1px solid #c4d1ca;border-radius:4px;background:#fff;color:#213b32';
+    const empty = document.createElement('option');
+    empty.value = ''; empty.textContent = label.includes('시간') ? '시 선택' : '분 선택';
+    select.append(empty);
+    for (const value of options) {
+      const opt = document.createElement('option');
+      opt.value = value; opt.textContent = value;
+      select.append(opt);
+    }
+    return select;
+  };
+  for (const [i,input] of timeInputs.entries()) {
+    const cell=input.closest('.cell-body');
+    const hour=makeSelect(i===0?'시작 시간':'종료 시간',Array.from({length:24},(_,h)=>String(h).padStart(2,'0')));
+    const minute=makeSelect(i===0?'시작 분':'종료 분',['00','30']);
+    const group=document.createElement('span');
+    group.className='editor';
+    group.style.cssText='display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap';
+    const hLabel=document.createElement('span'); hLabel.textContent='시';
+    const mLabel=document.createElement('span'); mLabel.textContent='분';
+    group.append(hour,hLabel,minute,mLabel);
+    cell.insertBefore(group,input);
+    input.type='hidden';
+    input.required=false;
+    timeWrappers.push({hour,minute});
+  }
+  function syncMeetingTimes() {
+    timeInputs.forEach((input,i)=>{
+      const parts=timeWrappers[i];
+      input.value=(meetingDate.value&&parts.hour.value&&parts.minute.value)
+        ? meetingDate.value+'T'+parts.hour.value+':'+parts.minute.value : '';
+    });
+  }
+  function restoreMeetingTimes() {
+    const start=$('meetingAt').value;
+    const end=$('meetingEndAt').value;
+    meetingDate.value=(start||end).slice(0,10);
+    [start,end].forEach((value,i)=>{
+      const time=/^\d{4}-\d{2}-\d{2}T(\d{2}):(00|30)$/.exec(value);
+      timeWrappers[i].hour.value=time?time[1]:'';
+      timeWrappers[i].minute.value=time?time[2]:'';
+    });
+  }
+  [meetingDate,...timeWrappers.flatMap(x=>[x.hour,x.minute])]
+    .forEach(el=>el.addEventListener('change',syncMeetingTimes));
+  $('loadDraftBtn')?.addEventListener('click',()=>setTimeout(restoreMeetingTimes,0));
+  form.addEventListener('reset',()=>setTimeout(()=>{meetingDate.value='';timeWrappers.forEach(x=>{x.hour.value='';x.minute.value='';});syncMeetingTimes();},0));
   function addInputRow(id, label, element) {
     const row = document.createElement('div');
     row.className = 'form-row';
