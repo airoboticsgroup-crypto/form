@@ -20,6 +20,29 @@
   // ① 기존 작성화면과 관리자 취합시트 사이에 필요한 입력란만 추가.
   const insertBefore = $('meetingAt').closest('.form-row');
   // 회의 시작·종료 입력은 HTML 본문에서 출장신청서처럼 나란히 표시합니다.
+  // 브라우저에 따라 datetime-local의 step=1800이 선택 UI에 강제되지 않으므로
+  // 값 확정 시 가장 가까운 00분/30분으로 정규화합니다.
+  function snapHalfHour(input) {
+    const value = input.value;
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return;
+    const date = new Date(value);
+    if (!Number.isFinite(date.getTime())) return;
+    const minute = date.getMinutes();
+    const rounded = Math.round(minute / 30) * 30;
+    date.setMinutes(rounded, 0, 0);
+    const pad = n => String(n).padStart(2, '0');
+    const fixed = date.getFullYear() + '-' + pad(date.getMonth()+1) + '-' +
+      pad(date.getDate()) + 'T' + pad(date.getHours()) + ':' + pad(date.getMinutes());
+    if (fixed !== value) {
+      input.value = fixed;
+      input.dispatchEvent(new Event('input', {bubbles:true}));
+    }
+  }
+  for (const id of ['meetingAt', 'meetingEndAt']) {
+    const el = $(id);
+    el.addEventListener('change', () => snapHalfHour(el));
+    el.addEventListener('blur', () => snapHalfHour(el));
+  }
   function addInputRow(id, label, element) {
     const row = document.createElement('div');
     row.className = 'form-row';
